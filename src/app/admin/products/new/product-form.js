@@ -1,58 +1,38 @@
 
 "use client";
 
-import { useActionState, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { createProduct } from "../actions";
+import { createDraftForPhotos } from "./create-draft";
 
-
-// Shared input styling
+import PhotoPicker, {
+  uploadPhoto,
+} from "../photo-picker";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 disabled:bg-slate-100";
+
+const sectionClass =
+  "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7";
 
 
-// Initial form values
+// Generate a product slug
 
-const initialValues = {
-
-  name: "",
-
-  slug: "",
-
-  categoryId: "",
-
-  brandId: "",
-
-  shortDescription: "",
-
-  sku: "",
-
-  variantName: "Standard",
-
-  retailPrice: "",
-
-};
-
-
-// Convert product names into URL-friendly slugs
-
-function makeSlug(value) {
-
-  return value
-    .toLowerCase()
+function slugify(name) {
+  return name
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 250)
-    .replace(/-+$/, "");
-
+    .replace(/-+$/g, "");
 }
 
 
-// Reusable form field
+// Reusable input component
 
 function Field({
   label,
@@ -60,9 +40,7 @@ function Field({
   hint,
   ...props
 }) {
-
   return (
-
     <div>
 
       <label
@@ -80,402 +58,570 @@ function Field({
       />
 
       {hint && (
-
         <p className="mt-2 text-xs text-slate-500">
           {hint}
         </p>
-
       )}
 
     </div>
-
   );
-
 }
 
 
-// Main product form
+// Complete Add New Product form
 
 export default function ProductForm({
   categories,
   brands,
 }) {
 
-  const [values, setValues] =
-    useState(initialValues);
+  const router = useRouter();
 
-  const [slugEdited, setSlugEdited] =
+  const [values, setValues] = useState({
+    name: "",
+    slug: "",
+    categoryId: "",
+    brandId: "",
+    shortDescription: "",
+    sku: "",
+    variantName: "Standard",
+    retailPrice: "",
+  });
+
+  const [manualSlug, setManualSlug] =
     useState(false);
 
-  const [state, formAction, pending] =
-    useActionState(
-      createProduct,
-      { error: "" }
-    );
+  const [photos, setPhotos] =
+    useState([]);
+
+  const [draftId, setDraftId] =
+    useState(null);
+
+  const [completed, setCompleted] =
+    useState(0);
+
+  const [busy, setBusy] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [progress, setProgress] =
+    useState("");
+
+  const requestId = useRef(null);
+
+  const lock = useRef(false);
+
+  const frozen = busy || Boolean(draftId);
 
 
-  function handleChange(event) {
+  // Handle product details
 
+  function change(event) {
     const { name, value } = event.target;
 
     if (name === "slug") {
-      setSlugEdited(true);
+      setManualSlug(true);
     }
 
-    setValues((current) => ({
-
+    setValues(current => ({
       ...current,
-
       [name]: value,
 
-      ...(name === "name" && !slugEdited
-        ? { slug: makeSlug(value) }
-        : {}),
-
+      ...(
+        name === "name" && !manualSlug
+          ? { slug: slugify(value) }
+          : {}
+      ),
     }));
-
   }
 
 
-  function regenerateSlug() {
+  // Save product and photographs
 
-    setSlugEdited(false);
+  async function submit(event) {
 
-    setValues((current) => ({
+    event.preventDefault();
 
-      ...current,
+    if (lock.current) return;
 
-      slug: makeSlug(current.name),
+    setError("");
 
-    }));
+    if (
+      photos.some(photo =>
+        !photo.altText.trim() ||
+        photo.altText.trim().length > 250
+      )
+    ) {
+      setError(
+        "Enter meaningful alternative text for every selected photo."
+      );
+      return;
+    }
 
+    const form = new FormData(
+      event.currentTarget
+    );
+
+    lock.current = true;
+
+    setBusy(true);
+
+    let productId = draftId;
+
+    try {
+
+      // Create the product only once
+
+      if (!productId) {
+
+        requestId.current ||=
+          crypto.randomUUID();
+
+        form.set(
+          "requestId",
+          requestId.current
+        );
+
+        setProgress(
+          "Creating your product draft..."
+        );
+
+        const result =
+          await createDraftForPhotos(form);
+
+        if (result.error || !result.productId) {
+          throw new Error(
+            result.error ||
+            "Draft creation was not confirmed."
+          );
+        }
+
+        productId = result.productId;
+
+        setDraftId(productId);
+      }
+
+
+      // Upload selected photos individually
+
+      for (
+        let i = completed;
+        i < photos.length;
+        i++
+      ) {
+
+        const label =
+          `Photo ${i + 1} of ${photos.length}`;
+
+        setProgress(
+          `${label}: preparing upload...`
+        );
+
+        await uploadPhoto(
+          productId,
+          photos[i],
+          text =>
+            setProgress(`${label}: ${text}`)
+        );
+
+        setCompleted(i + 1);
+      }
+
+
+      setProgress(
+        "Product draft and selected photographs saved."
+      );
+
+      router.push(
+        `/admin/products/${productId}#product-photographs`
+      );
+
+      router.refresh();
+
+    } catch (failure) {
+
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "The operation could not be confirmed."
+      );
+
+      setProgress("");
+
+    } finally {
+
+      lock.current = false;
+
+      setBusy(false);
+
+    }
   }
 
 
   return (
 
     <form
-      action={formAction}
+      onSubmit={submit}
       className="space-y-6"
     >
 
+      <fieldset
+        disabled={frozen}
+        className="min-w-0 space-y-6"
+      >
 
-      {/* GENERAL PRODUCT INFORMATION */}
+        {/* SECTION 1: GENERAL INFORMATION */}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <section className={sectionClass}>
 
-        <h2 className="text-xl font-bold text-slate-900">
-          General information
-        </h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            General information
+          </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
-          Enter the main information about your product.
-        </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Fields marked * are required.
+          </p>
 
-
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-
-
-          <Field
-            label="Product name *"
-            name="name"
-            value={values.name}
-            onChange={handleChange}
-            placeholder="Enter product name"
-            maxLength={250}
-            required
-          />
-
-
-          <div>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
 
             <Field
-              label="Product slug *"
-              name="slug"
-              value={values.slug}
-              onChange={handleChange}
-              placeholder="product-name"
+              label="Product name *"
+              name="name"
+              value={values.name}
+              onChange={change}
               maxLength={250}
               required
-              hint="This will form part of the product URL."
             />
 
-            <button
-              type="button"
-              onClick={regenerateSlug}
-              className="mt-2 text-sm font-semibold text-sky-700 hover:underline"
-            >
-              Regenerate slug
-            </button>
+
+            <div>
+
+              <Field
+                label="Product slug *"
+                name="slug"
+                value={values.slug}
+                onChange={change}
+                maxLength={250}
+                required
+                hint="Lowercase words separated by hyphens."
+              />
+
+              <button
+                type="button"
+
+                onClick={() => {
+                  setManualSlug(false);
+
+                  setValues(current => ({
+                    ...current,
+                    slug: slugify(current.name),
+                  }));
+                }}
+
+                className="mt-2 text-sm font-semibold text-sky-700"
+              >
+                Regenerate slug
+              </button>
+
+            </div>
+
+
+            <div>
+
+              <label
+                htmlFor="categoryId"
+                className="mb-2 block text-sm font-semibold text-slate-800"
+              >
+                Category *
+              </label>
+
+              <select
+                id="categoryId"
+                name="categoryId"
+                value={values.categoryId}
+                onChange={change}
+                className={inputClass}
+                required
+              >
+
+                <option value="">
+                  Select a category
+                </option>
+
+                {categories.map(category => (
+                  <option
+                    key={category.id}
+                    value={category.id}
+                  >
+                    {category.name}
+                  </option>
+                ))}
+
+              </select>
+
+              {categories.length === 0 && (
+                <p className="mt-2 text-sm text-amber-800">
+                  Use the quick category creation form above first.
+                </p>
+              )}
+
+            </div>
+
+
+            <div>
+
+              <label
+                htmlFor="brandId"
+                className="mb-2 block text-sm font-semibold text-slate-800"
+              >
+                Brand (optional)
+              </label>
+
+              <select
+                id="brandId"
+                name="brandId"
+                value={values.brandId}
+                onChange={change}
+                className={inputClass}
+              >
+
+                <option value="">
+                  No brand selected
+                </option>
+
+                {brands.map(brand => (
+                  <option
+                    key={brand.id}
+                    value={brand.id}
+                  >
+                    {brand.name}
+                  </option>
+                ))}
+
+              </select>
+
+            </div>
+
+
+            <div className="md:col-span-2">
+
+              <label
+                htmlFor="shortDescription"
+                className="mb-2 block text-sm font-semibold text-slate-800"
+              >
+                Short description
+              </label>
+
+              <textarea
+                id="shortDescription"
+                name="shortDescription"
+                value={values.shortDescription}
+                onChange={change}
+                maxLength={500}
+                rows={4}
+                className={inputClass}
+              />
+
+              <p className="mt-1 text-xs text-slate-500">
+                {values.shortDescription.length}/500 characters
+              </p>
+
+            </div>
 
           </div>
 
+        </section>
 
-          {/* CATEGORY */}
 
-          <div>
+        {/* SECTION 2: FIRST VARIANT AND PRICING */}
 
-            <label
-              htmlFor="categoryId"
-              className="mb-2 block text-sm font-semibold text-slate-800"
-            >
-              Category *
-            </label>
+        <section className={sectionClass}>
 
-            <select
-              id="categoryId"
-              name="categoryId"
-              value={values.categoryId}
-              onChange={handleChange}
-              className={inputClass}
+          <h2 className="text-xl font-bold text-slate-900">
+            First variant and pricing
+          </h2>
+
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+
+            <Field
+              label="SKU *"
+              name="sku"
+              value={values.sku}
+              onChange={change}
+              maxLength={100}
               required
-            >
-
-              <option value="">
-                Select a category
-              </option>
-
-              {categories.map((category) => (
-
-                <option
-                  key={category.id}
-                  value={category.id}
-                >
-                  {category.name}
-                </option>
-
-              ))}
-
-            </select>
-
-          </div>
-
-
-          {/* BRAND */}
-
-          <div>
-
-            <label
-              htmlFor="brandId"
-              className="mb-2 block text-sm font-semibold text-slate-800"
-            >
-              Brand (optional)
-            </label>
-
-            <select
-              id="brandId"
-              name="brandId"
-              value={values.brandId}
-              onChange={handleChange}
-              className={inputClass}
-            >
-
-              <option value="">
-                No brand selected
-              </option>
-
-              {brands.map((brand) => (
-
-                <option
-                  key={brand.id}
-                  value={brand.id}
-                >
-                  {brand.name}
-                </option>
-
-              ))}
-
-            </select>
-
-          </div>
-
-
-          {/* SHORT DESCRIPTION */}
-
-          <div className="md:col-span-2">
-
-            <label
-              htmlFor="shortDescription"
-              className="mb-2 block text-sm font-semibold text-slate-800"
-            >
-              Short description
-            </label>
-
-            <textarea
-              id="shortDescription"
-              name="shortDescription"
-              value={values.shortDescription}
-              onChange={handleChange}
-              rows={5}
-              maxLength={500}
-              placeholder="Briefly describe the product, its purpose and important features..."
-              className={inputClass}
+              hint="A unique identifier without spaces."
             />
 
-            <p className="mt-2 text-right text-xs text-slate-500">
-              {values.shortDescription.length}/500 characters
-            </p>
+            <Field
+              label="Variant name *"
+              name="variantName"
+              value={values.variantName}
+              onChange={change}
+              maxLength={150}
+              required
+            />
+
+            <Field
+              label="Retail price (KSh) *"
+              name="retailPrice"
+              value={values.retailPrice}
+              onChange={change}
+              inputMode="decimal"
+              placeholder="0.00"
+              required
+            />
+
+
+            <div className="rounded-xl bg-sky-50 p-4 text-sm text-sky-900">
+
+              <p className="font-semibold">
+                Initial inventory: 0 units
+              </p>
+
+              <p className="mt-1">
+                Stock, additional variants and detailed information are managed after draft creation.
+              </p>
+
+            </div>
 
           </div>
 
+        </section>
 
-        </div>
-
-      </section>
+      </fieldset>
 
 
-      {/* PRODUCT VARIANT AND PRICING */}
+      {/* SECTION 3: PUBLICATION STATUS */}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+
+        <p className="font-semibold">
+          Publication status: Draft
+        </p>
+
+        <p className="mt-1">
+          Saving a draft or its photographs does not publish the product.
+        </p>
+
+      </div>
+
+
+      {/* SECTION 4: INTEGRATED PRODUCT PHOTOGRAPHS */}
+
+      <section className={sectionClass}>
 
         <h2 className="text-xl font-bold text-slate-900">
-          SKU and pricing
+          Product photographs
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
-          Configure the first purchasable version of this product.
+        <p className="mb-5 mt-2 text-sm text-slate-500">
+          Choose up to five photos. The first becomes
+          the cover. Images are saved to Cloudinary
+          when you save this form.
         </p>
 
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <PhotoPicker
+          photos={photos}
+          setPhotos={setPhotos}
+          disabled={frozen}
+        />
 
 
-          <Field
-            label="SKU *"
-            name="sku"
-            value={values.sku}
-            onChange={handleChange}
-            placeholder="Enter unique SKU"
-            maxLength={100}
-            required
-            hint="A unique code for identifying and tracking this item."
-          />
+        {draftId && (
 
+          <p className="mt-4 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
 
-          <Field
-            label="Variant name *"
-            name="variantName"
-            value={values.variantName}
-            onChange={handleChange}
-            placeholder="Standard, 100W, Warm White..."
-            maxLength={150}
-            required
-          />
+            Your draft exists.
 
+            {" "}
 
-          <Field
-            label="Retail price (KSh) *"
-            name="retailPrice"
-            value={values.retailPrice}
-            onChange={handleChange}
-            type="number"
-            min="0.01"
-            max="9999999999.99"
-            step="0.01"
-            placeholder="0.00"
-            required
-          />
+            {completed} of {photos.length} selected
+            photos confirmed.
 
+            {" "}
 
-          <div className="rounded-lg border border-sky-100 bg-sky-50 p-4">
+            Retry any interrupted upload here, or
+            open the saved product to manage the gallery.
 
-            <p className="text-sm font-semibold text-sky-900">
-              Initial inventory
-            </p>
+          </p>
 
-            <p className="mt-2 text-2xl font-bold text-sky-900">
-              0 units
-            </p>
-
-            <p className="mt-1 text-xs text-sky-700">
-              Stock will be configured through inventory management.
-            </p>
-
-          </div>
-
-
-        </div>
+        )}
 
       </section>
 
 
-      {/* PUBLICATION STATUS */}
+      {/* UPLOAD PROGRESS */}
 
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+      {progress && (
 
-        <h2 className="font-semibold text-amber-900">
-          Publication status: Draft
-        </h2>
-
-        <p className="mt-2 text-sm text-amber-800">
-          This product will remain hidden from customers
-          until its details, images, pricing and publication
-          requirements have been reviewed.
-        </p>
-
-      </section>
-
-
-      {/* CATEGORY AVAILABILITY */}
-
-      {categories.length === 0 && (
-
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm font-medium text-sky-900"
         >
-          No active categories are available.
-          A category is required before creating a product.
-        </p>
+          {progress}
+        </div>
 
       )}
 
 
-      {/* SERVER VALIDATION ERRORS */}
+      {/* ERROR MESSAGES */}
 
-      {state.error && (
+      {error && (
 
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
         >
-          {state.error}
+          {error}
         </div>
 
       )}
 
 
-      {/* ACTION BUTTONS */}
+      {/* SAVE AND CANCEL BUTTONS */}
 
-      <div className="flex flex-wrap justify-end gap-3">
-
+      <div className="flex flex-wrap items-center justify-end gap-3">
 
         <Link
-          href="/admin/products"
-          className="rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          href={
+            draftId
+              ? `/admin/products/${draftId}#product-photographs`
+              : "/admin/products"
+          }
+
+          className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700"
         >
-          Cancel
+          {draftId ? "Open saved draft" : "Cancel"}
         </Link>
 
 
         <button
           type="submit"
-          disabled={pending || categories.length === 0}
-          className="rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+
+          disabled={
+            busy ||
+            (!draftId && categories.length === 0)
+          }
+
+          className="rounded-lg bg-slate-900 px-6 py-3 text-sm font-semibold text-white disabled:opacity-50"
         >
 
-          {pending
-            ? "Saving product..."
-            : "Save as draft"}
+          {busy
+            ? "Saving..."
+            : draftId
+              ? "Retry / finish photos"
+              : "Save as draft"}
 
         </button>
 
-
       </div>
-
 
     </form>
 
   );
-
 }
