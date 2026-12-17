@@ -1,23 +1,26 @@
-
 "use client";
 
 import Link from "next/link";
 
 import {
   usePathname,
+  useSearchParams,
 } from "next/navigation";
 
 import {
+  Suspense,
+  useEffect,
+  useId,
   useRef,
   useState,
-  useEffect,
 } from "react";
 
 import {
+  ArrowRight,
   ChevronDown,
   Menu,
-  X,
   UserRound,
+  X,
 } from "lucide-react";
 
 import {
@@ -27,7 +30,12 @@ import {
 import SocialIcon from
   "@/components/storefront/social-icon";
 
-const links = [
+
+// ==================================================
+// MAIN NAVIGATION LINKS
+// ==================================================
+
+const NAVIGATION_LINKS = [
   {
     label: "Home",
     href: "/",
@@ -37,7 +45,8 @@ const links = [
     href: "/shop",
   },
   {
-    label: "Offers",
+    label: "Special offers",
+    mobileLabel: "Offers",
     href: "/shop?offers=true",
   },
   {
@@ -46,16 +55,178 @@ const links = [
   },
 ];
 
-export default function StorefrontNavigation({
-  categories = [],
-}) {
-  const pathname = usePathname();
 
-  const [mobileOpen, setMobileOpen] =
-    useState(false);
+// ==================================================
+// REUSABLE NAVIGATION LINK
+// ==================================================
+
+function NavigationLink({
+  link,
+  activeHref,
+  onClick,
+  mobile = false,
+  quick = false,
+}) {
+  const isActive = activeHref === link.href;
+
+
+  let className = "mc-nav-link";
+
+
+  if (mobile) {
+    className = [
+      "flex min-h-12 items-center",
+      "justify-between rounded-lg",
+      "px-3 py-3 text-sm font-semibold",
+      isActive
+        ? "bg-orange-50 text-[#B94700]"
+        : "text-[#10243A] hover:bg-slate-50",
+    ].join(" ");
+  }
+
+
+  if (quick) {
+    className = [
+      "inline-flex min-h-11 items-center",
+      "text-xs font-semibold sm:text-sm",
+      isActive
+        ? "text-[#B94700] underline underline-offset-4"
+        : "text-[#10243A] hover:text-[#B94700]",
+    ].join(" ");
+  }
+
+
+  return (
+    <Link
+      href={link.href}
+      onClick={onClick}
+      aria-current={
+        isActive ? "page" : undefined
+      }
+      className={className}
+    >
+
+      {
+        quick
+          ? link.mobileLabel || link.label
+          : link.label
+      }
+
+
+      {mobile && isActive && (
+        <ArrowRight
+          size={16}
+          aria-hidden="true"
+        />
+      )}
+
+    </Link>
+  );
+}
+
+
+// ==================================================
+// DYNAMIC CATEGORY LINKS
+// ==================================================
+
+function CategoryLinks({
+  categories,
+  activeCategory,
+  onClick,
+}) {
+  return (
+    <>
+
+      <Link
+        href="/shop"
+        onClick={onClick}
+        className={[
+          "flex min-h-11 items-center",
+          "justify-between rounded-lg",
+          "bg-[#F8F6F2] px-4 py-3",
+          "text-sm font-bold text-[#10243A]",
+          "hover:bg-orange-50",
+        ].join(" ")}
+      >
+
+        All products
+
+        <ArrowRight
+          size={16}
+          aria-hidden="true"
+        />
+
+      </Link>
+
+
+      {categories.map((category) => {
+        const isActive =
+          activeCategory === category.slug;
+
+
+        return (
+          <Link
+            key={category.id}
+            href={
+              `/shop?category=${encodeURIComponent(category.slug)}`
+            }
+            onClick={onClick}
+            aria-current={
+              isActive ? "location" : undefined
+            }
+            className={[
+              "flex min-h-11 items-center",
+              "rounded-lg px-4 py-3",
+              "text-sm font-medium",
+              isActive
+                ? "bg-orange-50 font-bold text-[#B94700]"
+                : "text-slate-700 hover:bg-orange-50 hover:text-[#10243A]",
+            ].join(" ")}
+          >
+
+            {category.name}
+
+          </Link>
+        );
+      })}
+
+
+      {categories.length === 0 && (
+
+        <p className="px-4 py-3 text-sm text-slate-500">
+
+          Collections are being prepared.
+
+        </p>
+
+      )}
+
+    </>
+  );
+}
+
+
+// ==================================================
+// NAVIGATION INTERFACE
+// ==================================================
+
+function NavigationContent({
+  categories = [],
+
+  activeHref = "",
+
+  activeCategory = "",
+}) {
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const [categoriesOpen, setCategoriesOpen] =
     useState(false);
+
+
+  const desktopCategoryId = useId();
+
+  const mobileNavigationId = useId();
+
 
   const menuButtonRef = useRef(null);
 
@@ -63,42 +234,46 @@ export default function StorefrontNavigation({
 
   const categoryContainerRef = useRef(null);
 
-  function isActive(href) {
-    if (href.includes("?")) {
-      return false;
-    }
+  const mobileContainerRef = useRef(null);
 
-    if (href === "/") {
-      return pathname === "/";
-    }
-
-    return (
-      pathname === href ||
-      pathname?.startsWith(`${href}/`)
-    );
-  }
 
   function closeMenus() {
     setMobileOpen(false);
+
     setCategoriesOpen(false);
   }
 
+
+  // ==================================================
+  // ESCAPE KEY AND OUTSIDE CLICK HANDLING
+  // ==================================================
+
   useEffect(() => {
+    if (!mobileOpen && !categoriesOpen) {
+      return;
+    }
+
+
     function handleEscape(event) {
       if (event.key !== "Escape") {
         return;
       }
 
-      if (mobileOpen) {
-        setMobileOpen(false);
-        menuButtonRef.current?.focus();
-      }
 
       if (categoriesOpen) {
         setCategoriesOpen(false);
+
         categoryButtonRef.current?.focus();
       }
+
+
+      if (mobileOpen) {
+        setMobileOpen(false);
+
+        menuButtonRef.current?.focus();
+      }
     }
+
 
     function handleOutsideClick(event) {
       if (
@@ -109,7 +284,18 @@ export default function StorefrontNavigation({
       ) {
         setCategoriesOpen(false);
       }
+
+
+      if (
+        mobileOpen &&
+        !mobileContainerRef.current?.contains(
+          event.target
+        )
+      ) {
+        setMobileOpen(false);
+      }
     }
+
 
     window.addEventListener(
       "keydown",
@@ -120,6 +306,7 @@ export default function StorefrontNavigation({
       "pointerdown",
       handleOutsideClick
     );
+
 
     return () => {
       window.removeEventListener(
@@ -134,53 +321,111 @@ export default function StorefrontNavigation({
     };
   }, [mobileOpen, categoriesOpen]);
 
-  return (
-    <div className="border-t border-slate-100">
 
-      {/* Desktop navigation */}
+  // ==================================================
+  // CLOSE MENUS WHEN THE SCREEN SIZE CHANGES
+  // ==================================================
+
+  useEffect(() => {
+    const desktopMediaQuery =
+      window.matchMedia("(min-width: 1024px)");
+
+
+    function handleScreenChange() {
+      setMobileOpen(false);
+
+      setCategoriesOpen(false);
+    }
+
+
+    desktopMediaQuery.addEventListener(
+      "change",
+      handleScreenChange
+    );
+
+
+    return () => {
+      desktopMediaQuery.removeEventListener(
+        "change",
+        handleScreenChange
+      );
+    };
+  }, []);
+
+
+  return (
+    <div className="border-t border-slate-100 bg-white">
+
+      {/* ==================================================
+          DESKTOP NAVIGATION
+          ================================================== */}
 
       <nav
         aria-label="Main navigation"
-        className="mc-container hidden items-center justify-between gap-6 lg:flex"
+        className={[
+          "mc-container hidden min-h-16",
+          "items-center justify-between",
+          "gap-5 lg:flex",
+        ].join(" ")}
       >
-        <div className="flex items-center gap-8">
 
-          {links.slice(0, 2).map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="mc-nav-link"
-              aria-current={
-                isActive(link.href)
-                  ? "page"
-                  : undefined
-              }
-              onClick={closeMenus}
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="flex items-center gap-5 xl:gap-9">
+
+          {/* Desktop category dropdown */}
 
           <div
             ref={categoryContainerRef}
             className="relative"
+            onBlur={(event) => {
+              if (
+                !event.currentTarget.contains(
+                  event.relatedTarget
+                )
+              ) {
+                setCategoriesOpen(false);
+              }
+            }}
           >
+
             <button
               ref={categoryButtonRef}
               type="button"
               aria-expanded={categoriesOpen}
-              aria-controls="desktop-categories"
-              onClick={() =>
+              aria-controls={desktopCategoryId}
+              onClick={() => {
+
+                setMobileOpen(false);
+
                 setCategoriesOpen(
                   (current) => !current
-                )
-              }
-              className="mc-nav-link gap-1"
+                );
+
+              }}
+              className={[
+                "inline-flex min-h-11",
+                "items-center justify-between",
+                "gap-3 rounded-xl",
+                "bg-[#10243A] px-4 py-3",
+                "text-sm font-bold text-white",
+                "transition-colors",
+                "hover:bg-[#143E65]",
+                "xl:min-w-52",
+              ].join(" ")}
             >
-              Categories
+
+              <Menu
+                size={20}
+                aria-hidden="true"
+              />
+
+
+              <span>
+                All categories
+              </span>
+
 
               <ChevronDown
-                size={15}
+                size={16}
                 aria-hidden="true"
                 className={[
                   "motion-safe:transition-transform",
@@ -189,158 +434,353 @@ export default function StorefrontNavigation({
                     : "",
                 ].join(" ")}
               />
+
             </button>
 
-            {categoriesOpen && (
-              <div
-                id="desktop-categories"
-                className="absolute left-0 top-full z-40 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl"
-              >
-                <Link
-                  href="/shop"
-                  onClick={closeMenus}
-                  className="block rounded-xl px-4 py-3 text-sm font-bold text-[#10243A] hover:bg-orange-50"
-                >
-                  All products
-                </Link>
 
-                {categories.map((category) => (
-                  <Link
-                    key={category.id}
-                    href={`/shop?category=${encodeURIComponent(category.slug)}`}
-                    onClick={closeMenus}
-                    className="block rounded-xl px-4 py-3 text-sm text-slate-700 hover:bg-orange-50 hover:text-[#10243A]"
-                  >
-                    {category.name}
-                  </Link>
-                ))}
+            <div
+              id={desktopCategoryId}
+              hidden={!categoriesOpen}
+              className={[
+                "absolute left-0 top-full",
+                "z-50 mt-2 w-72",
+                "max-h-[60dvh] overflow-y-auto",
+                "rounded-2xl border",
+                "border-slate-200 bg-white",
+                "p-2 shadow-xl",
+              ].join(" ")}
+            >
 
-                {categories.length === 0 && (
-                  <p className="px-4 py-3 text-sm text-slate-500">
-                    Collections coming soon.
-                  </p>
-                )}
-              </div>
-            )}
+              <CategoryLinks
+                categories={categories}
+                activeCategory={activeCategory}
+                onClick={closeMenus}
+              />
+
+            </div>
+
           </div>
 
-          {links.slice(2).map((link) => (
-            <Link
+
+          {/* Desktop page navigation */}
+
+          {NAVIGATION_LINKS.map((link) => (
+
+            <NavigationLink
               key={link.href}
-              href={link.href}
-              className="mc-nav-link"
-              aria-current={
-                isActive(link.href)
-                  ? "page"
-                  : undefined
-              }
+              link={link}
+              activeHref={activeHref}
               onClick={closeMenus}
-            >
-              {link.label}
-            </Link>
+            />
+
           ))}
+
         </div>
+
+
+        {/* Desktop assistance link */}
 
         <a
           href={getWhatsAppLink()}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[#10243A] hover:text-[#B94700]"
+          className={[
+            "flex min-h-11 shrink-0",
+            "items-center gap-2",
+            "text-sm font-semibold",
+            "text-[#10243A]",
+            "hover:text-[#B94700]",
+          ].join(" ")}
         >
-          <SocialIcon name="whatsapp" />
-          Talk to our team
+
+          <SocialIcon
+            name="whatsapp"
+            className="h-5 w-5"
+          />
+
+
+          <span>
+            Talk to our team
+          </span>
+
         </a>
+
       </nav>
 
-      {/* Mobile navigation */}
 
-      <div className="mc-container flex items-center justify-between py-2 lg:hidden">
-        <button
-          ref={menuButtonRef}
-          type="button"
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-navigation"
-          aria-label={
-            mobileOpen
-              ? "Close navigation"
-              : "Open navigation"
-          }
-          onClick={() =>
-            setMobileOpen(
-              (current) => !current
-            )
-          }
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-[#10243A] hover:bg-orange-50"
-        >
-          {mobileOpen ? (
-            <X size={23} aria-hidden="true" />
-          ) : (
-            <Menu size={23} aria-hidden="true" />
-          )}
+      {/* ==================================================
+          MOBILE NAVIGATION
+          ================================================== */}
 
-          Menu
-        </button>
+      <div
+        ref={mobileContainerRef}
+        className="mc-container lg:hidden"
+      >
 
-        <Link
-          href="/shop"
-          className="text-sm font-bold text-[#B94700]"
-        >
-          Browse products
-        </Link>
-      </div>
+        {/* Mobile navigation controls */}
 
-      {mobileOpen && (
+        <div className="flex items-center justify-between gap-2 py-2">
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-controls={mobileNavigationId}
+            aria-label={
+              mobileOpen
+                ? "Close navigation"
+                : "Open navigation"
+            }
+            onClick={() => {
+
+              setCategoriesOpen(false);
+
+              setMobileOpen(
+                (current) => !current
+              );
+
+            }}
+            className={[
+              "inline-flex min-h-11 shrink-0",
+              "items-center gap-2",
+              "rounded-lg bg-[#10243A]",
+              "px-3 text-sm font-bold",
+              "text-white hover:bg-[#143E65]",
+            ].join(" ")}
+          >
+
+            {mobileOpen ? (
+
+              <X
+                size={20}
+                aria-hidden="true"
+              />
+
+            ) : (
+
+              <Menu
+                size={20}
+                aria-hidden="true"
+              />
+
+            )}
+
+
+            Menu
+
+          </button>
+
+
+          {/* Frequently used mobile destinations */}
+
+          <nav
+            aria-label="Quick navigation"
+            className="flex items-center gap-3 sm:gap-5"
+          >
+
+            {NAVIGATION_LINKS.slice(1).map((link) => (
+
+              <NavigationLink
+                key={link.href}
+                link={link}
+                activeHref={activeHref}
+                onClick={closeMenus}
+                quick
+              />
+
+            ))}
+
+          </nav>
+
+        </div>
+
+
+        {/* Expanded mobile navigation */}
+
         <nav
-          id="mobile-navigation"
+          id={mobileNavigationId}
+          hidden={!mobileOpen}
           aria-label="Mobile navigation"
-          className="mc-container max-h-[55dvh] overflow-y-auto border-t border-slate-100 bg-white pb-5 lg:hidden"
+          className={[
+            "max-h-[60dvh] overflow-y-auto",
+            "overscroll-contain",
+            "border-t border-slate-100",
+            "bg-white pb-5 pt-3",
+          ].join(" ")}
         >
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={closeMenus}
-              aria-current={
-                isActive(link.href)
-                  ? "page"
-                  : undefined
-              }
-              className="block border-b border-slate-100 px-2 py-4 text-sm font-semibold text-[#10243A]"
-            >
-              {link.label}
-            </Link>
-          ))}
 
-          <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-widest text-[#B94700]">
-            Categories
-          </p>
+          <div className="space-y-1">
 
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              href={`/shop?category=${encodeURIComponent(category.slug)}`}
-              onClick={closeMenus}
-              className="block px-2 py-3 text-sm text-slate-700"
-            >
-              {category.name}
-            </Link>
-          ))}
+            {NAVIGATION_LINKS.map((link) => (
+
+              <NavigationLink
+                key={link.href}
+                link={link}
+                activeHref={activeHref}
+                onClick={closeMenus}
+                mobile
+              />
+
+            ))}
+
+          </div>
+
+
+          {/* Mobile category collection */}
+
+          <div className="mt-5 border-t border-slate-100 pt-5">
+
+            <h2 className="mb-3 px-3 text-xs font-bold uppercase tracking-widest text-[#B94700]">
+
+              Shop by category
+
+            </h2>
+
+
+            <div className="space-y-1">
+
+              <CategoryLinks
+                categories={categories}
+                activeCategory={activeCategory}
+                onClick={closeMenus}
+              />
+
+            </div>
+
+          </div>
+
+
+          {/* Mobile account access */}
 
           <Link
             href="/account"
             onClick={closeMenus}
-            className="mt-4 flex min-h-11 items-center gap-2 rounded-xl bg-[#F8F6F2] px-4 text-sm font-semibold"
+            className={[
+              "mt-5 flex min-h-12",
+              "items-center gap-3",
+              "rounded-xl bg-[#F8F6F2]",
+              "px-4 text-sm font-bold",
+              "text-[#10243A]",
+              "hover:bg-orange-50",
+            ].join(" ")}
           >
+
             <UserRound
-              size={19}
+              size={20}
               aria-hidden="true"
             />
 
+
             My account
+
           </Link>
+
+
+          {/* Mobile customer assistance */}
+
+          <a
+            href={getWhatsAppLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeMenus}
+            className={[
+              "mt-3 flex min-h-12",
+              "items-center gap-3",
+              "rounded-xl bg-[#10243A]",
+              "px-4 text-sm font-bold",
+              "text-white hover:bg-[#143E65]",
+            ].join(" ")}
+          >
+
+            <SocialIcon
+              name="whatsapp"
+              className="h-5 w-5"
+            />
+
+
+            Talk to our team
+
+          </a>
+
         </nav>
-      )}
+
+      </div>
 
     </div>
+  );
+}
+
+
+// ==================================================
+// ROUTE-AWARE NAVIGATION
+// ==================================================
+
+function NavigationWithRoute({
+  categories,
+}) {
+  const pathname = usePathname();
+
+  const searchParams = useSearchParams();
+
+
+  const isOffersPage =
+    pathname === "/shop" &&
+    searchParams?.get("offers") === "true";
+
+
+  const activeCategory =
+    pathname === "/shop"
+      ? searchParams?.get("category") || ""
+      : "";
+
+
+  let activeHref = "";
+
+
+  if (pathname === "/") {
+    activeHref = "/";
+  } else if (isOffersPage) {
+    activeHref = "/shop?offers=true";
+  } else if (pathname === "/shop") {
+    activeHref = "/shop";
+  } else if (pathname === "/contact") {
+    activeHref = "/contact";
+  }
+
+
+  return (
+    <NavigationContent
+      key={
+        `${pathname || ""}:${searchParams?.toString() || ""}`
+      }
+      categories={categories}
+      activeHref={activeHref}
+      activeCategory={activeCategory}
+    />
+  );
+}
+
+
+// ==================================================
+// MAIN NAVIGATION EXPORT
+// ==================================================
+
+export default function StorefrontNavigation({
+  categories = [],
+}) {
+  return (
+    <Suspense
+      fallback={
+        <NavigationContent
+          categories={categories}
+        />
+      }
+    >
+
+      <NavigationWithRoute
+        categories={categories}
+      />
+
+    </Suspense>
   );
 }

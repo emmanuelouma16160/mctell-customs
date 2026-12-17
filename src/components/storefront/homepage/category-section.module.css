@@ -1,0 +1,394 @@
+/* ==================================================
+   MCTELL CUSTOMS
+   HOMEPAGE CATEGORY SECTION
+   ================================================== */
+
+
+/* ==================================================
+   RESPONSIVE CATEGORY GRID
+   ================================================== */
+
+.categoryGrid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+
+/* ==================================================
+   CATEGORY CARD
+   ================================================== */
+
+.card {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  overflow: hidden;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+
+  background: #ffffff;
+  color: #10243a;
+
+  text-decoration: none;
+
+  box-shadow:
+    0 3px 12px rgb(16 36 58 / 3%);
+
+  transition:
+    transform 280ms ease,
+    box-shadow 280ms ease,
+    border-color 280ms ease;
+}
+
+
+/* ==================================================
+   CATEGORY ARTWORK
+   ================================================== */
+
+.artwork {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+
+  aspect-ratio: 5 / 4;
+
+  overflow: hidden;
+}
+
+
+.photo {
+  width: 100%;
+  height: 100%;
+
+  transition:
+    transform 450ms ease;
+}
+
+
+.categoryPhoto {
+  object-fit: cover;
+}
+
+
+.productPhoto {
+  object-fit: contain;
+  padding: 8%;
+}
+
+
+/* ==================================================
+   CATEGORY-SPECIFIC COLOUR PALETTES
+   ================================================== */
+
+.lighting {
+  --category-accent: #b94700;
+
+  background:
+    linear-gradient(
+      145deg,
+      #f9f3e9 0%,
+      #e8dbca 100%
+    );
+}
+
+
+.accessories {
+  --category-accent: #143e65;
+
+  background:
+    linear-gradient(
+      145deg,
+      #f2f6fa 0%,
+      #d9e4ef 100%
+    );
+}
+
+
+.solar {
+  --category-accent: #946200;
+
+  background:
+    linear-gradient(
+      145deg,
+      #fff7e6 0%,
+      #f7e2b8 100%
+    );
+}
+
+
+.electronics {
+  --category-accent: #10243a;
+
+  background:
+    linear-gradient(
+      145deg,
+      #f1f2f6 0%,
+      #dcdfe8 100%
+    );
+}
+
+
+.generic {
+  --category-accent: #b94700;
+
+  background:
+    linear-gradient(
+      145deg,
+      #faf7f2 0%,
+      #ebe3d8 100%
+    );
+}
+
+
+/* ==================================================
+   FALLBACK CATEGORY ICONS
+   ================================================== */
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.iconFrame {
+  display: flex;
+
+  width: clamp(64px, 11vw, 112px);
+  aspect-ratio: 1;
+
+  align-items: center;
+  justify-content: center;
+
+  border:
+    1px solid rgb(255 255 255 / 80%);
+
+  border-radius: 50%;
+
+  background:
+    rgb(255 255 255 / 75%);
+
+  box-shadow:
+    0 12px 28px rgb(16 36 58 / 8%);
+
+  color: var(--category-accent);
+
+  transition:
+    transform 350ms ease,
+    background-color 350ms ease;
+}
+
+
+.categoryIcon {
+  width: 48%;
+  height: 48%;
+}
+
+
+/* ==================================================
+   CATEGORY LABEL
+   ================================================== */
+
+.cardBody {
+  display: flex;
+  flex: 1;
+
+  min-height: 64px;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  padding: 12px;
+}
+
+
+.categoryName {
+  min-width: 0;
+
+  margin: 0;
+
+  color: #10243a;
+
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+
+.arrowButton {
+  display: flex;
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #fff0df;
+  color: #b94700;
+
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+
+/* ==================================================
+   EMPTY CATEGORY STATE
+   ================================================== */
+
+.emptyState {
+  padding: 32px 20px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+
+  background: #ffffff;
+
+  text-align: center;
+}
+
+
+/* ==================================================
+   DESKTOP HOVER INTERACTIONS
+   ================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .card:hover {
+    transform: translateY(-5px);
+
+    border-color: #fdba74;
+
+    box-shadow:
+      0 16px 32px
+      rgb(16 36 58 / 9%);
+  }
+
+
+  .card:hover .photo {
+    transform: scale(1.07);
+  }
+
+
+  .card:hover .iconFrame {
+    transform:
+      translateY(-5px)
+      scale(1.05);
+
+    background: #ffffff;
+  }
+
+
+  .card:hover .arrowButton {
+    transform: rotate(8deg);
+
+    background: #ff6b00;
+
+    color: #10243a;
+  }
+
+}
+
+
+/* ==================================================
+   TABLET LAYOUT
+   ================================================== */
+
+@media (min-width: 768px) {
+
+  .categoryGrid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+    gap: 18px;
+  }
+
+
+  .cardBody {
+    min-height: 76px;
+
+    padding: 16px;
+  }
+
+
+  .categoryName {
+    font-size: 16px;
+  }
+
+
+  .arrowButton {
+    width: 38px;
+    height: 38px;
+  }
+
+}
+
+
+/* ==================================================
+   DESKTOP LAYOUT
+   ================================================== */
+
+@media (min-width: 1024px) {
+
+  .categoryGrid {
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+
+    gap: 22px;
+  }
+
+
+  .card {
+    border-radius: 24px;
+  }
+
+
+  .cardBody {
+    padding: 20px;
+  }
+
+}
+
+
+/* ==================================================
+   REDUCED-MOTION ACCESSIBILITY
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .card,
+  .photo,
+  .iconFrame,
+  .arrowButton {
+    transition: none;
+  }
+
+
+  .card:hover,
+  .card:hover .photo,
+  .card:hover .iconFrame,
+  .card:hover .arrowButton {
+    transform: none;
+  }
+
+}

@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 import {
@@ -6,11 +5,14 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import BrandWordmark from "./brand-wordmark";
+import BrandWordmark from
+  "./brand-wordmark";
 
-import StorefrontSearch from "./storefront-search";
+import StorefrontSearch from
+  "./storefront-search";
 
-import StorefrontNavigation from "./storefront-navigation";
+import StorefrontNavigation from
+  "./storefront-navigation";
 
 import SocialIcon from
   "@/components/storefront/social-icon";
@@ -25,155 +27,299 @@ import {
   getSocialLinks,
 } from "@/lib/storefront/contact-links";
 
-export default function StorefrontHeader({
-  categories = [],
-}) {
+
+// ==================================================
+// BUSINESS COMMUNICATION BAR
+// ==================================================
+
+function BusinessCommunicationBar() {
   const socials = getSocialLinks();
 
+
   return (
-    <header className="relative z-40 bg-white shadow-sm">
+    <div className="bg-[#10243A] text-white">
 
-      {/* Business communication bar */}
+      <div
+        className={[
+          "mc-container flex min-h-10",
+          "items-center justify-between",
+          "gap-3 text-xs",
+          "sm:gap-5",
+        ].join(" ")}
+      >
 
-      <div className="bg-[#10243A] text-white">
+        {/* Official WhatsApp contact */}
 
-        <div className="mc-container flex min-h-10 items-center justify-between gap-4 text-xs">
+        <a
+          href={getWhatsAppLink()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={[
+            "inline-flex min-h-10 shrink-0",
+            "items-center gap-2",
+            "font-medium",
+            "hover:text-orange-300",
+          ].join(" ")}
+        >
 
-          <a
-            href={getWhatsAppLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 hover:text-orange-300"
-          >
-            <SocialIcon
-              name="whatsapp"
-              className="h-4 w-4"
-            />
+          <SocialIcon
+            name="whatsapp"
+            className="h-4 w-4"
+          />
 
-            <span>
-              {BUSINESS_CONFIG.contact.phoneDisplay}
-            </span>
-          </a>
 
-          <a
-            href={getEmailLink()}
-            className="hidden items-center gap-2 hover:text-orange-300 md:flex"
-          >
-            <SocialIcon
-              name="email"
-              className="h-4 w-4"
-            />
+          <span>
+            {BUSINESS_CONFIG.contact.phoneDisplay}
+          </span>
+
+        </a>
+
+
+        {/* Official email */}
+
+        <a
+          href={getEmailLink()}
+          className={[
+            "hidden min-h-10 min-w-0",
+            "items-center gap-2",
+            "font-medium hover:text-orange-300",
+            "md:flex",
+          ].join(" ")}
+        >
+
+          <SocialIcon
+            name="email"
+            className="h-4 w-4 shrink-0"
+          />
+
+
+          <span className="truncate">
 
             {BUSINESS_CONFIG.contact.email}
-          </a>
 
-          <div className="flex items-center gap-4">
+          </span>
 
-            {socials.map((social) => (
-              <a
-                key={social.id}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={social.label}
-                className="inline-flex min-h-10 min-w-8 items-center justify-center hover:text-orange-300"
-              >
-                <SocialIcon
-                  name={social.id}
-                  className="h-4 w-4"
-                />
-              </a>
-            ))}
+        </a>
 
-          </div>
+
+        {/* Business social media links */}
+
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+
+          {socials.map((social) => (
+
+            <a
+              key={social.id}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={social.label}
+              className={[
+                "inline-flex min-h-10 min-w-8",
+                "items-center justify-center",
+                "rounded-md",
+                "transition-colors",
+                "hover:bg-white/10",
+                "hover:text-orange-300",
+              ].join(" ")}
+            >
+
+              <SocialIcon
+                name={social.id}
+                className="h-4 w-4"
+              />
+
+            </a>
+
+          ))}
 
         </div>
 
       </div>
 
-      {/* Main branded header */}
+    </div>
+  );
+}
 
-      <div className="mc-container py-4">
 
-        <div className="flex items-center justify-between gap-4 lg:gap-12">
+// ==================================================
+// MAIN BRANDED HEADER
+// ==================================================
+
+function MainHeader() {
+  return (
+    <div className="mc-container py-3 sm:py-4 lg:py-5">
+
+      <div
+        className={[
+          "grid items-center gap-3",
+          "grid-cols-[minmax(0,1fr)_auto]",
+          "sm:gap-4",
+          "md:grid-cols-[auto_minmax(0,1fr)_auto]",
+          "lg:gap-8 xl:gap-12",
+        ].join(" ")}
+      >
+
+        {/* Business wordmark */}
+
+        <div className="order-1 min-w-0">
 
           <BrandWordmark />
 
-          <StorefrontSearch
-            id="desktop-product-search"
-            className="hidden max-w-2xl flex-1 md:flex"
-          />
+        </div>
 
-          <div className="flex shrink-0 items-center gap-3 sm:gap-5">
 
-            <Link
-              href="/account"
-              aria-label="My account"
-              className="flex min-h-11 items-center gap-2 text-[#10243A] hover:text-[#B94700]"
+        {/* Single responsive product search */}
+
+        <StorefrontSearch
+          id="header-product-search"
+          className={[
+            "order-3 col-span-2 w-full",
+            "md:order-2 md:col-span-1",
+          ].join(" ")}
+        />
+
+
+        {/* Account and customer access */}
+
+        <div
+          className={[
+            "order-2 flex shrink-0",
+            "items-center justify-end",
+            "gap-3 md:order-3",
+            "lg:gap-5",
+          ].join(" ")}
+        >
+
+          <Link
+            href="/account"
+            aria-label="My account"
+            className={[
+              "group inline-flex min-h-11",
+              "items-center gap-3",
+              "rounded-xl",
+              "text-[#10243A]",
+              "hover:text-[#B94700]",
+            ].join(" ")}
+          >
+
+            <span
+              className={[
+                "flex h-11 w-11",
+                "items-center justify-center",
+                "rounded-xl bg-[#F8F6F2]",
+                "transition-colors",
+                "group-hover:bg-orange-50",
+                "sm:h-12 sm:w-12",
+              ].join(" ")}
             >
+
               <UserRound
                 size={24}
+                strokeWidth={1.8}
                 aria-hidden="true"
               />
 
-              <span className="hidden text-sm font-semibold xl:inline">
-                My account
-              </span>
-            </Link>
+            </span>
 
-            <a
-              href={getWhatsAppLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chat with Mctell Customs"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F8F6F2] text-[#10243A] motion-safe:transition-transform motion-safe:hover:scale-105 hover:bg-orange-100"
-            >
-              <SocialIcon
-                name="whatsapp"
-                className="h-6 w-6"
-              />
-            </a>
 
-          </div>
+            <span className="hidden text-sm font-bold xl:inline">
 
-        </div>
+              My account
 
-        <StorefrontSearch
-          id="mobile-product-search"
-          className="mt-4 md:hidden"
-        />
+            </span>
 
-      </div>
-
-      <StorefrontNavigation
-        categories={categories}
-      />
-
-      {/* Wholesale enquiry strip */}
-
-      <div className="border-t border-orange-100 bg-[#FFF5E9]">
-
-        <div className="mc-container flex min-h-10 flex-wrap items-center justify-center gap-x-2 gap-y-1 py-2 text-center text-xs font-medium text-[#10243A]">
-
-          <span>
-            Shopping for your business?
-          </span>
-
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-1 font-bold text-[#B94700]"
-          >
-            Request a wholesale quotation
-
-            <ArrowUpRight
-              size={13}
-              aria-hidden="true"
-            />
           </Link>
 
         </div>
 
       </div>
+
+    </div>
+  );
+}
+
+
+// ==================================================
+// WHOLESALE ENQUIRY STRIP
+// ==================================================
+
+function WholesaleEnquiryStrip() {
+  return (
+    <div className="border-y border-orange-100 bg-[#FFF0DF]">
+
+      <div
+        className={[
+          "mc-container flex min-h-10",
+          "flex-wrap items-center",
+          "justify-center gap-x-2 gap-y-1",
+          "py-2 text-center text-xs",
+          "font-medium text-[#10243A]",
+          "sm:text-sm",
+        ].join(" ")}
+      >
+
+        <span>
+
+          Shopping for your business?
+
+        </span>
+
+
+        <Link
+          href="/contact"
+          className={[
+            "inline-flex items-center gap-1",
+            "font-bold text-[#B94700]",
+            "hover:underline",
+          ].join(" ")}
+        >
+
+          Request a wholesale quotation
+
+
+          <ArrowUpRight
+            size={14}
+            aria-hidden="true"
+          />
+
+        </Link>
+
+      </div>
+
+    </div>
+  );
+}
+
+
+// ==================================================
+// MAIN STOREFRONT HEADER
+// ==================================================
+
+export default function StorefrontHeader({
+  categories = [],
+}) {
+  return (
+    <header
+      className={[
+        "relative z-40",
+        "border-b border-slate-200",
+        "bg-white shadow-sm",
+      ].join(" ")}
+    >
+
+      <BusinessCommunicationBar />
+
+
+      <MainHeader />
+
+
+      <StorefrontNavigation
+        categories={categories}
+      />
+
+
+      <WholesaleEnquiryStrip />
 
     </header>
   );

@@ -1,6 +1,8 @@
 
 import { Suspense } from "react";
 
+import { connection } from "next/server";
+
 import StorefrontHeader from
   "@/components/storefront/layout/storefront-header";
 
@@ -13,18 +15,30 @@ import {
 
 import "./storefront.css";
 
+
+// ==================================================
+// LIVE CATEGORY NAVIGATION
+// ==================================================
+
 async function HeaderWithCatalogue() {
+  // Explicitly wait for an incoming request.
+  // Keep this outside the try/catch block.
+
+  await connection();
+
   let categories = [];
 
+
   try {
-    categories = await getCatalogueCategories();
+    categories =
+      await getCatalogueCategories();
+
   } catch {
-    // Keep public navigation and contact access
-    // available when the catalogue is unavailable.
     console.error(
       "[Storefront] Category navigation could not be loaded."
     );
   }
+
 
   return (
     <StorefrontHeader
@@ -32,6 +46,11 @@ async function HeaderWithCatalogue() {
     />
   );
 }
+
+
+// ==================================================
+// SHARED PUBLIC STOREFRONT LAYOUT
+// ==================================================
 
 export default function StorefrontLayout({
   children,
@@ -46,21 +65,30 @@ export default function StorefrontLayout({
         Skip to main content
       </a>
 
+
       <Suspense
         fallback={
-          <StorefrontHeader categories={[]} />
+          <StorefrontHeader
+            categories={[]}
+          />
         }
       >
+
         <HeaderWithCatalogue />
+
       </Suspense>
+
 
       <div
         id="storefront-content"
         tabIndex={-1}
         className="flex flex-1 flex-col"
       >
+
         {children}
+
       </div>
+
 
       <StorefrontFooter />
 
