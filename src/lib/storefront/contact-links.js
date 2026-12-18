@@ -1,7 +1,11 @@
-
 import {
   BUSINESS_CONFIG,
 } from "./business-config.js";
+
+
+// ==================================================
+// SAFE MESSAGE NORMALIZATION
+// ==================================================
 
 function cleanText(value, maximumLength = 500) {
   if (typeof value !== "string") {
@@ -13,13 +17,16 @@ function cleanText(value, maximumLength = 500) {
     .slice(0, maximumLength);
 }
 
+
+// ==================================================
+// DIRECT WHATSAPP COMMUNICATION
+// ==================================================
+
 export function getWhatsAppLink(
   message = BUSINESS_CONFIG.messages.general
 ) {
-  const safeMessage = cleanText(
-    message,
-    1500
-  );
+  const safeMessage =
+    cleanText(message, 1500);
 
   const baseUrl =
     `https://wa.me/${
@@ -37,11 +44,30 @@ export function getWhatsAppLink(
   );
 }
 
+
+// ==================================================
+// OFFICIAL WHATSAPP CHANNEL
+// ==================================================
+
+export function getWhatsAppChannelLink() {
+  return BUSINESS_CONFIG.social.whatsappChannel;
+}
+
+
+// ==================================================
+// CUSTOMER SUPPORT
+// ==================================================
+
 export function getSupportWhatsAppLink() {
   return getWhatsAppLink(
     BUSINESS_CONFIG.messages.support
   );
 }
+
+
+// ==================================================
+// WHOLESALE QUOTATIONS
+// ==================================================
 
 export function getWholesaleWhatsAppLink(
   productName = ""
@@ -62,9 +88,16 @@ export function getWholesaleWhatsAppLink(
   );
 }
 
+
+// ==================================================
+// PRODUCT-SPECIFIC ENQUIRIES
+// ==================================================
+
 export function getProductWhatsAppLink({
   productName = "",
+
   variantName = "",
+
   sku = "",
 } = {}) {
   const safeProductName =
@@ -78,7 +111,9 @@ export function getProductWhatsAppLink({
 
   const lines = [
     "Hello Mctell Customs,",
+
     "",
+
     "I would like to enquire about this product:",
   ];
 
@@ -102,7 +137,9 @@ export function getProductWhatsAppLink({
 
   lines.push(
     "",
+
     "Please provide more information.",
+
     "Thank you."
   );
 
@@ -110,6 +147,11 @@ export function getProductWhatsAppLink({
     lines.join("\n")
   );
 }
+
+
+// ==================================================
+// PRODUCT AVAILABILITY ENQUIRIES
+// ==================================================
 
 export function getAvailabilityWhatsAppLink(
   productName = ""
@@ -124,6 +166,11 @@ export function getAvailabilityWhatsAppLink(
   );
 }
 
+
+// ==================================================
+// TELEPHONE LINK
+// ==================================================
+
 export function getPhoneLink() {
   return (
     `tel:${
@@ -132,8 +179,14 @@ export function getPhoneLink() {
   );
 }
 
+
+// ==================================================
+// EMAIL COMMUNICATION
+// ==================================================
+
 export function getEmailLink({
   subject = "",
+
   body = "",
 } = {}) {
   const safeSubject = cleanText(
@@ -141,26 +194,20 @@ export function getEmailLink({
     200
   ).replace(/[\r\n]+/g, " ");
 
-  const safeBody = cleanText(
-    body,
-    2000
-  );
+  const safeBody =
+    cleanText(body, 2000);
 
   const parameters = [];
 
   if (safeSubject) {
     parameters.push(
-      `subject=${encodeURIComponent(
-        safeSubject
-      )}`
+      `subject=${encodeURIComponent(safeSubject)}`
     );
   }
 
   if (safeBody) {
     parameters.push(
-      `body=${encodeURIComponent(
-        safeBody
-      )}`
+      `body=${encodeURIComponent(safeBody)}`
     );
   }
 
@@ -175,6 +222,11 @@ export function getEmailLink({
 
     : baseUrl;
 }
+
+
+// ==================================================
+// OFFICIAL SOCIAL MEDIA CHANNELS
+// ==================================================
 
 export function getSocialLinks() {
   return [
@@ -200,6 +252,14 @@ export function getSocialLinks() {
       label: "TikTok",
 
       href: BUSINESS_CONFIG.social.tiktok,
+    },
+
+    {
+      id: "whatsapp",
+
+      label: "WhatsApp Channel",
+
+      href: getWhatsAppChannelLink(),
     },
   ];
 }

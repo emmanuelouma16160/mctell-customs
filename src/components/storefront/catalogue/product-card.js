@@ -1,18 +1,14 @@
 import Link from "next/link";
 
-import {
-  ArrowUpRight,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import {
   getProductCardData,
 } from "@/lib/storefront/presentation";
 
-import ProductArtwork from
-  "./product-artwork";
+import ProductArtwork from "./product-artwork";
 
-import styles from
-  "./product-card.module.css";
+import styles from "./product-card.module.css";
 
 
 // ==================================================
@@ -38,7 +34,6 @@ function getBadgeClass(badge) {
   const label =
     String(badge).toLowerCase();
 
-
   if (
     label.includes("offer") ||
     label.includes("sale") ||
@@ -47,11 +42,9 @@ function getBadgeClass(badge) {
     return styles.offerBadge;
   }
 
-
   if (label.includes("featured")) {
     return styles.featuredBadge;
   }
-
 
   return styles.standardBadge;
 }
@@ -68,7 +61,6 @@ function ProductBadges({
     return null;
   }
 
-
   return (
     <div className={styles.badgeContainer}>
 
@@ -78,6 +70,7 @@ function ProductBadges({
           key={badge}
           className={[
             styles.badge,
+
             getBadgeClass(badge),
           ].join(" ")}
         >
@@ -104,11 +97,11 @@ function ProductAvailability({
     availabilityStyles[availability.tone] ||
     availabilityStyles.neutral;
 
-
   return (
     <div
       className={[
         styles.availability,
+
         toneClass,
       ].join(" ")}
     >
@@ -117,7 +110,6 @@ function ProductAvailability({
         aria-hidden="true"
         className={styles.availabilityDot}
       />
-
 
       <span>
 
@@ -136,21 +128,29 @@ function ProductAvailability({
 
 export default function ProductCard({
   product,
+
+  eagerImage = false,
+
+  imageSizes,
 }) {
   const card =
-    getProductCardData(product);
+    getProductCardData(
+      product,
+      {
+        size: "card",
 
+        responsive: true,
+      }
+    );
 
   if (!card) {
     return null;
   }
 
-
   const classification =
     card.brand ||
     card.category ||
     "Mctell Customs";
-
 
   return (
     <article className={styles.card}>
@@ -160,17 +160,18 @@ export default function ProductCard({
         className={styles.cardLink}
       >
 
-        {/* ==================================================
-            PRODUCT PHOTOGRAPH
-            ================================================== */}
+        {/* Responsive product photography */}
 
         <div className={styles.imageContainer}>
 
           <ProductArtwork
             key={card.image.src || "fallback"}
             src={card.image.src}
+            srcSet={card.image.srcSet}
             alt={card.image.alt || ""}
             hasImage={card.image.hasImage}
+            eager={eagerImage}
+            sizes={imageSizes}
           />
 
 
@@ -194,9 +195,7 @@ export default function ProductCard({
         </div>
 
 
-        {/* ==================================================
-            PRODUCT INFORMATION
-            ================================================== */}
+        {/* Product information */}
 
         <div className={styles.content}>
 
@@ -214,8 +213,6 @@ export default function ProductCard({
           </h3>
 
 
-          {/* Existing secure pricing presentation */}
-
           <p className={styles.price}>
 
             {card.pricing.label}
@@ -223,14 +220,10 @@ export default function ProductCard({
           </p>
 
 
-          {/* Existing secure availability presentation */}
-
           <ProductAvailability
             availability={card.availability}
           />
 
-
-          {/* Product details action */}
 
           <div className={styles.actionContainer}>
 

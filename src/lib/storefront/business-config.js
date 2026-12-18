@@ -1,4 +1,3 @@
-
 export const BUSINESS_CONFIG = Object.freeze({
   name: "Mctell Customs",
 
@@ -33,6 +32,9 @@ export const BUSINESS_CONFIG = Object.freeze({
 
     tiktok:
       "https://www.tiktok.com/@mctellscustoms",
+
+    whatsappChannel:
+      "https://whatsapp.com/channel/0029VbE3KmvAu3aN3KqqLd2T",
   }),
 
   design: Object.freeze({

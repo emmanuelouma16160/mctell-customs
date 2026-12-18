@@ -1,7 +1,11 @@
-
 /* ==================================================
    MCTELL CUSTOMS
    PUBLIC STOREFRONT DESIGN SYSTEM
+   ================================================== */
+
+
+/* ==================================================
+   STOREFRONT DESIGN TOKENS
    ================================================== */
 
 .mc-storefront {
@@ -15,7 +19,14 @@
   --mc-muted: #526174;
   --mc-border: #e5e7eb;
 
+  --mc-container-width: 1536px;
+  --mc-container-padding: 1rem;
+
+  min-width: 0;
+
   min-height: 100vh;
+  min-height: 100dvh;
+
   background: var(--mc-ivory);
   color: var(--mc-text);
 
@@ -28,54 +39,108 @@
   color-scheme: light;
 }
 
+
+/* ==================================================
+   RESPONSIVE STOREFRONT FOUNDATION
+   ================================================== */
+
+.mc-storefront main,
+.mc-storefront #storefront-content {
+  min-width: 0;
+  width: 100%;
+}
+
+
 .mc-container {
   width: 100%;
-  max-width: 1536px;
+
+  max-width: var(--mc-container-width);
+
   margin-inline: auto;
-  padding-inline: 1rem;
+
+  padding-inline: var(--mc-container-padding);
 }
+
+
+/* ==================================================
+   TYPOGRAPHY
+   ================================================== */
 
 .mc-heading {
   color: var(--mc-navy);
+
   font-weight: 800;
+
   line-height: 1.1;
+
   letter-spacing: -0.045em;
+
+  overflow-wrap: break-word;
 }
+
 
 .mc-eyebrow {
   display: flex;
   align-items: center;
+
   gap: 0.65rem;
 
   color: var(--mc-orange-dark);
+
   font-size: 0.72rem;
   font-weight: 800;
+
+  line-height: 1.5;
+
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
+
 .mc-eyebrow::before {
   content: "";
+
   display: inline-block;
+
   width: 1.7rem;
   height: 2px;
+
+  flex-shrink: 0;
+
   background: var(--mc-orange);
 }
+
+
+/* ==================================================
+   BUTTON SYSTEM
+   ================================================== */
 
 .mc-button-primary,
 .mc-button-secondary {
   display: inline-flex;
+
+  min-width: 0;
   min-height: 46px;
+  max-width: 100%;
+
   align-items: center;
   justify-content: center;
+
   gap: 0.5rem;
 
   border-radius: 9999px;
+
   padding: 0.75rem 1.5rem;
 
   font-size: 0.875rem;
   font-weight: 750;
+
+  line-height: 1.4;
+
+  text-align: center;
   text-decoration: none;
+
+  overflow-wrap: break-word;
 
   transition:
     background-color 220ms ease,
@@ -84,77 +149,146 @@
     box-shadow 220ms ease;
 }
 
+
+.mc-button-primary svg,
+.mc-button-secondary svg {
+  flex-shrink: 0;
+}
+
+
 .mc-button-primary {
   background: var(--mc-orange);
   color: var(--mc-navy);
 }
 
+
 .mc-button-secondary {
   background: var(--mc-navy);
-  color: white;
+  color: var(--mc-white);
 }
+
 
 .mc-button-primary:hover {
   background: var(--mc-navy);
-  color: white;
+  color: var(--mc-white);
 }
+
 
 .mc-button-secondary:hover {
   background: var(--mc-blue);
-  color: white;
+  color: var(--mc-white);
 }
+
+
+/* ==================================================
+   NAVIGATION LINKS
+   ================================================== */
 
 .mc-nav-link {
   position: relative;
+
   display: inline-flex;
+
   min-height: 44px;
+
   align-items: center;
+
   font-size: 0.875rem;
   font-weight: 650;
+
   color: var(--mc-navy);
 
-  transition: color 200ms ease;
+  transition:
+    color 200ms ease;
 }
+
 
 .mc-nav-link::after {
   content: "";
+
   position: absolute;
+
   inset-inline: 0;
   bottom: 5px;
 
   height: 2px;
+
   background: var(--mc-orange);
 
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 220ms ease;
+
+  transition:
+    transform 220ms ease;
 }
+
 
 .mc-nav-link:hover,
 .mc-nav-link[aria-current="page"] {
   color: var(--mc-orange-dark);
 }
 
+
 .mc-nav-link:hover::after,
 .mc-nav-link[aria-current="page"]::after {
   transform: scaleX(1);
 }
 
+
+/* ==================================================
+   INTERACTIVE CARDS
+   ================================================== */
+
 .mc-interactive-card {
+  min-width: 0;
+
   transition:
     transform 280ms ease,
     box-shadow 280ms ease,
     border-color 280ms ease;
 }
 
+
 .mc-interactive-card:focus-within {
   border-color: var(--mc-orange);
 }
 
-.mc-storefront :focus-visible {
-  outline: 2px solid var(--mc-orange-dark);
-  outline-offset: 4px;
+
+/* ==================================================
+   IMAGE PRESENTATION
+   ================================================== */
+
+.mc-storefront img {
+  max-width: 100%;
 }
+
+
+.mc-product-image {
+  transition:
+    transform 450ms ease;
+}
+
+
+/* ==================================================
+   KEYBOARD ACCESSIBILITY
+   ================================================== */
+
+:where(.mc-storefront) :focus-visible {
+  outline:
+    3px solid var(--mc-orange-dark);
+
+  outline-offset: 3px;
+}
+
+
+.mc-storefront footer :focus-visible {
+  outline-color: #ffaa70;
+}
+
+
+/* ==================================================
+   FLOATING ANIMATION
+   ================================================== */
 
 @keyframes mc-float {
   0%,
@@ -167,54 +301,142 @@
   }
 }
 
+
 .mc-float {
-  animation: mc-float 5s ease-in-out infinite;
+  animation:
+    mc-float 5s ease-in-out infinite;
 }
 
-.mc-product-image {
-  transition: transform 450ms ease;
-}
+
+/* ==================================================
+   DESKTOP HOVER INTERACTIONS
+   ================================================== */
 
 @media (hover: hover) and (pointer: fine) {
+
   .mc-interactive-card:hover {
     transform: translateY(-5px);
+
     border-color: #fdba74;
-    box-shadow: 0 15px 35px rgb(16 36 58 / 10%);
+
+    box-shadow:
+      0 15px 35px
+      rgb(16 36 58 / 10%);
   }
+
 
   .mc-interactive-card:hover .mc-product-image {
     transform: scale(1.06);
   }
 
+
   .mc-button-primary:hover,
   .mc-button-secondary:hover {
     transform: translateY(-2px);
   }
+
 }
+
+
+/* ==================================================
+   SMALL MOBILE DEVICES
+   ================================================== */
+
+@media (max-width: 359px) {
+
+  .mc-storefront {
+    --mc-container-padding: 0.75rem;
+  }
+
+
+  .mc-button-primary,
+  .mc-button-secondary {
+    padding-inline: 1rem;
+  }
+
+
+  .mc-eyebrow {
+    font-size: 0.65rem;
+
+    letter-spacing: 0.1em;
+  }
+
+
+  .mc-eyebrow::before {
+    width: 1.2rem;
+  }
+
+}
+
+
+/* ==================================================
+   MOBILE FORM USABILITY
+   ================================================== */
+
+@media (max-width: 767px) {
+
+  .mc-storefront input[type="search"],
+  .mc-storefront input[type="text"],
+  .mc-storefront input[type="email"],
+  .mc-storefront input[type="tel"],
+  .mc-storefront input[type="password"],
+  .mc-storefront textarea,
+  .mc-storefront select {
+    font-size: 16px;
+  }
+
+}
+
+
+/* ==================================================
+   TABLET SPACING
+   ================================================== */
 
 @media (min-width: 640px) {
-  .mc-container {
-    padding-inline: 1.5rem;
+
+  .mc-storefront {
+    --mc-container-padding: 1.5rem;
   }
+
 }
+
+
+/* ==================================================
+   DESKTOP SPACING
+   ================================================== */
 
 @media (min-width: 1024px) {
-  .mc-container {
-    padding-inline: 2.5rem;
+
+  .mc-storefront {
+    --mc-container-padding: 2.5rem;
   }
+
 }
 
+
+/* ==================================================
+   REDUCED-MOTION ACCESSIBILITY
+   ================================================== */
+
 @media (prefers-reduced-motion: reduce) {
+
   .mc-float {
     animation: none;
   }
+
 
   .mc-storefront *,
   .mc-storefront *::before,
   .mc-storefront *::after {
     scroll-behavior: auto !important;
+
     transition-duration: 0.01ms !important;
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
   }
+
 
   .mc-interactive-card:hover,
   .mc-interactive-card:hover .mc-product-image,
@@ -222,4 +444,33 @@
   .mc-button-secondary:hover {
     transform: none;
   }
+
+}
+
+
+/* ==================================================
+   HIGH-CONTRAST ACCESSIBILITY
+   ================================================== */
+
+@media (forced-colors: active) {
+
+  .mc-storefront :focus-visible {
+    outline: 3px solid Highlight;
+
+    outline-offset: 3px;
+  }
+
+
+  .mc-nav-link[aria-current="page"] {
+    text-decoration: underline;
+
+    text-underline-offset: 4px;
+  }
+
+
+  .mc-button-primary,
+  .mc-button-secondary {
+    border: 1px solid ButtonText;
+  }
+
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -9,99 +8,46 @@ import {
   getWhatsAppLink,
 } from "@/lib/storefront/contact-links";
 
+import styles from
+  "./floating-whatsapp.module.css";
+
+
+// ==================================================
+// MCTELL CUSTOMS
+// FLOATING WHATSAPP COMMUNICATION
+// ==================================================
+
 
 // ==================================================
 // ROUTES WHERE WHATSAPP SHOULD NOT APPEAR
 // ==================================================
 
-const hiddenRoutes = [
+const HIDDEN_ROUTES = [
   "/admin",
+
   "/login",
+
   "/register",
+
   "/auth",
+
   "/dev-check",
 ];
 
 
 // ==================================================
-// DETERMINISTIC COMPONENT STYLES
+// ROUTE VISIBILITY
 // ==================================================
 
-const containerClassName = [
-  "pointer-events-none",
-  "fixed",
-  "bottom-[max(1rem,env(safe-area-inset-bottom))]",
-  "right-4",
-  "z-50",
-  "sm:right-6",
-  "sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))]",
-].join(" ");
+function shouldHideButton(pathname) {
+  return HIDDEN_ROUTES.some(
+    (route) =>
 
+      pathname === route ||
 
-const buttonClassName = [
-  "group",
-  "pointer-events-auto",
-  "relative",
-  "flex",
-  "h-14",
-  "w-14",
-  "items-center",
-  "justify-center",
-  "rounded-full",
-
-  "bg-[#25D366]",
-  "text-[#10243A]",
-
-  "shadow-lg",
-  "ring-4",
-  "ring-white/70",
-
-  "motion-safe:transition-all",
-  "motion-safe:duration-300",
-  "motion-safe:hover:scale-110",
-
-  "hover:bg-[#20BD5A]",
-  "hover:shadow-xl",
-
-  "focus-visible:outline-2",
-  "focus-visible:outline-offset-4",
-  "focus-visible:outline-[#10243A]",
-
-  "sm:h-16",
-  "sm:w-16",
-].join(" ");
-
-
-const tooltipClassName = [
-  "pointer-events-none",
-  "absolute",
-  "right-full",
-  "mr-3",
-
-  "hidden",
-  "whitespace-nowrap",
-
-  "rounded-lg",
-  "bg-[#10243A]",
-
-  "px-4",
-  "py-2",
-
-  "text-sm",
-  "font-semibold",
-  "text-white",
-
-  "opacity-0",
-  "shadow-lg",
-
-  "motion-safe:transition-opacity",
-  "motion-safe:duration-200",
-
-  "group-hover:opacity-100",
-  "group-focus-visible:opacity-100",
-
-  "sm:block",
-].join(" ");
+      pathname.startsWith(`${route}/`)
+  );
+}
 
 
 // ==================================================
@@ -109,39 +55,43 @@ const tooltipClassName = [
 // ==================================================
 
 export default function FloatingWhatsApp() {
-  const pathname = usePathname() ?? "/";
+  const pathname =
+    usePathname() ?? "/";
 
-  const shouldHide = hiddenRoutes.some(
-    (route) =>
-      pathname === route ||
-      pathname.startsWith(`${route}/`)
-  );
 
-  if (shouldHide) {
+  if (shouldHideButton(pathname)) {
     return null;
   }
 
+
   return (
-    <div className={containerClassName}>
+    <div className={styles.container}>
 
       <a
         href={getWhatsAppLink()}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Mctell Customs on WhatsApp"
-        className={buttonClassName}
+        className={styles.button}
       >
+
+        {/* Accessible visual tooltip */}
 
         <span
           aria-hidden="true"
-          className={tooltipClassName}
+          className={styles.tooltip}
         >
+
           Chat with us
+
         </span>
+
+
+        {/* Official WhatsApp icon */}
 
         <SocialIcon
           name="whatsapp"
-          className="h-8 w-8 sm:h-9 sm:w-9"
+          className={styles.icon}
         />
 
       </a>
