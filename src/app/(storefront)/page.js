@@ -25,6 +25,9 @@ import HomepageProductCollections from
 import HomepageBusiness from
   "@/components/storefront/homepage/homepage-business";
 
+import SolarCalculatorPromo from
+  "@/components/storefront/solar/solar-calculator-promo";
+
 
 // ==================================================
 // HOMEPAGE METADATA
@@ -35,7 +38,7 @@ export const metadata = {
     "Mctell Customs | Retail and Wholesale Store",
 
   description:
-    "Explore Mctell Customs products, categories and retail and wholesale purchasing options in Kenya.",
+    "Explore Mctell Customs products, retail and wholesale purchasing options in Kenya, and estimate your solar energy requirements with our free solar calculator.",
 };
 
 
@@ -68,7 +71,6 @@ function getUniqueHomepageProducts(catalogue) {
   const uniqueProducts = new Map();
 
   for (const product of products) {
-
     if (
       !product.product_id ||
       !product.slug ||
@@ -80,11 +82,9 @@ function getUniqueHomepageProducts(catalogue) {
     if (!uniqueProducts.has(product.product_id)) {
       uniqueProducts.set(
         product.product_id,
-
         product
       );
     }
-
   }
 
   return Array.from(
@@ -137,30 +137,21 @@ function EmptyCatalogue() {
           className="mx-auto text-slate-400"
         />
 
-
         <h2 className="mc-heading mt-5 text-2xl">
-
           Our product collection is coming soon
-
         </h2>
 
-
         <p className="mx-auto mt-4 max-w-lg text-sm leading-6 text-slate-600">
-
           We are preparing our catalogue.
           In the meantime, contact our team
           for product and purchasing enquiries.
-
         </p>
-
 
         <Link
           href="/contact"
           className="mc-button-primary mt-6"
         >
-
           Get in touch
-
         </Link>
 
       </div>
@@ -189,16 +180,27 @@ async function HomepageCollections() {
   return (
     <>
 
+      {/* Animated storefront hero */}
+
       <HomepageHero
         slides={heroSlides}
       />
 
+
+      {/* Dynamic product categories */}
 
       <CategorySection
         categories={catalogue.categories}
         products={homepageProducts}
       />
 
+
+      {/* Solar calculator promotion */}
+
+      <SolarCalculatorPromo />
+
+
+      {/* Premium product collections */}
 
       <HomepageProductCollections
         featuredProducts={catalogue.featuredProducts}
@@ -207,10 +209,10 @@ async function HomepageCollections() {
       />
 
 
+      {/* Empty catalogue fallback */}
+
       {homepageProducts.length === 0 && (
-
         <EmptyCatalogue />
-
       )}
 
     </>
@@ -228,18 +230,13 @@ function HomepageCollectionsLoading() {
 
       <HomepageHero slides={[]} />
 
-
       <section
         className="mc-container py-12 sm:py-16"
         role="status"
       >
-
         <span className="sr-only">
-
           Loading our collections...
-
         </span>
-
 
         <div
           aria-hidden="true"
@@ -248,16 +245,13 @@ function HomepageCollectionsLoading() {
 
           <div className="h-4 w-36 rounded bg-slate-200" />
 
-
           <div className="mb-7 mt-4 h-8 w-56 max-w-full rounded bg-slate-200" />
-
 
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
 
             {Array.from(
               { length: 4 },
               (_, index) => (
-
                 <div
                   key={index}
                   className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
@@ -265,18 +259,15 @@ function HomepageCollectionsLoading() {
 
                   <div className="aspect-[5/4] bg-slate-200" />
 
-
                   <div className="flex min-h-16 items-center justify-between gap-3 p-4">
 
                     <div className="h-4 w-24 min-w-0 rounded bg-slate-200" />
-
 
                     <div className="h-8 w-8 shrink-0 rounded-full bg-slate-200" />
 
                   </div>
 
                 </div>
-
               )
             )}
 
@@ -308,7 +299,6 @@ export default function HomePage() {
         <HomepageCollections />
 
       </Suspense>
-
 
       <HomepageBusiness />
 

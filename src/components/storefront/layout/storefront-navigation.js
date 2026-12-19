@@ -40,20 +40,42 @@ const NAVIGATION_LINKS = [
     label: "Home",
     href: "/",
   },
+
   {
     label: "Shop",
     href: "/shop",
+    quick: true,
   },
+
   {
     label: "Special offers",
     mobileLabel: "Offers",
     href: "/shop?offers=true",
+    quick: true,
   },
+
+  {
+    label: "Solar calculator",
+    href: "/solar-calculator",
+    highlighted: true,
+  },
+
   {
     label: "Contact",
     href: "/contact",
+    quick: true,
   },
 ];
+
+
+// ==================================================
+// MOBILE QUICK NAVIGATION
+// ==================================================
+
+const QUICK_NAVIGATION_LINKS =
+  NAVIGATION_LINKS.filter(
+    (link) => link.quick === true
+  );
 
 
 // ==================================================
@@ -67,34 +89,49 @@ function NavigationLink({
   mobile = false,
   quick = false,
 }) {
-  const isActive = activeHref === link.href;
+  const isActive =
+    activeHref === link.href;
 
+  let className = [
+    "mc-nav-link whitespace-nowrap",
 
-  let className = "mc-nav-link";
+    link.highlighted
+      ? "font-bold text-[#B94700]"
+      : "",
 
+    isActive
+      ? "underline underline-offset-4"
+      : "",
+  ].join(" ");
 
   if (mobile) {
     className = [
       "flex min-h-12 items-center",
       "justify-between rounded-lg",
       "px-3 py-3 text-sm font-semibold",
+
       isActive
         ? "bg-orange-50 text-[#B94700]"
-        : "text-[#10243A] hover:bg-slate-50",
+
+        : link.highlighted
+          ? "bg-orange-50/70 font-bold text-[#B94700] hover:bg-orange-100"
+
+          : "text-[#10243A] hover:bg-slate-50",
     ].join(" ");
   }
-
 
   if (quick) {
     className = [
       "inline-flex min-h-11 items-center",
+      "whitespace-nowrap",
       "text-xs font-semibold sm:text-sm",
+
       isActive
         ? "text-[#B94700] underline underline-offset-4"
+
         : "text-[#10243A] hover:text-[#B94700]",
     ].join(" ");
   }
-
 
   return (
     <Link
@@ -103,7 +140,13 @@ function NavigationLink({
       aria-current={
         isActive ? "page" : undefined
       }
-      className={className}
+      className={[
+        className,
+        "focus-visible:outline",
+        "focus-visible:outline-2",
+        "focus-visible:outline-offset-2",
+        "focus-visible:outline-[#143E65]",
+      ].join(" ")}
     >
 
       {
@@ -111,7 +154,6 @@ function NavigationLink({
           ? link.mobileLabel || link.label
           : link.label
       }
-
 
       {mobile && isActive && (
         <ArrowRight
@@ -163,7 +205,6 @@ function CategoryLinks({
         const isActive =
           activeCategory === category.slug;
 
-
         return (
           <Link
             key={category.id}
@@ -178,8 +219,10 @@ function CategoryLinks({
               "flex min-h-11 items-center",
               "rounded-lg px-4 py-3",
               "text-sm font-medium",
+
               isActive
                 ? "bg-orange-50 font-bold text-[#B94700]"
+
                 : "text-slate-700 hover:bg-orange-50 hover:text-[#10243A]",
             ].join(" ")}
           >
@@ -192,13 +235,9 @@ function CategoryLinks({
 
 
       {categories.length === 0 && (
-
         <p className="px-4 py-3 text-sm text-slate-500">
-
           Collections are being prepared.
-
         </p>
-
       )}
 
     </>
@@ -212,21 +251,18 @@ function CategoryLinks({
 
 function NavigationContent({
   categories = [],
-
   activeHref = "",
-
   activeCategory = "",
 }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
 
   const [categoriesOpen, setCategoriesOpen] =
     useState(false);
 
-
   const desktopCategoryId = useId();
 
   const mobileNavigationId = useId();
-
 
   const menuButtonRef = useRef(null);
 
@@ -253,12 +289,10 @@ function NavigationContent({
       return;
     }
 
-
     function handleEscape(event) {
       if (event.key !== "Escape") {
         return;
       }
-
 
       if (categoriesOpen) {
         setCategoriesOpen(false);
@@ -266,14 +300,12 @@ function NavigationContent({
         categoryButtonRef.current?.focus();
       }
 
-
       if (mobileOpen) {
         setMobileOpen(false);
 
         menuButtonRef.current?.focus();
       }
     }
-
 
     function handleOutsideClick(event) {
       if (
@@ -285,7 +317,6 @@ function NavigationContent({
         setCategoriesOpen(false);
       }
 
-
       if (
         mobileOpen &&
         !mobileContainerRef.current?.contains(
@@ -296,7 +327,6 @@ function NavigationContent({
       }
     }
 
-
     window.addEventListener(
       "keydown",
       handleEscape
@@ -306,7 +336,6 @@ function NavigationContent({
       "pointerdown",
       handleOutsideClick
     );
-
 
     return () => {
       window.removeEventListener(
@@ -319,17 +348,17 @@ function NavigationContent({
         handleOutsideClick
       );
     };
+
   }, [mobileOpen, categoriesOpen]);
 
 
   // ==================================================
-  // CLOSE MENUS WHEN THE SCREEN SIZE CHANGES
+  // CLOSE MENUS WHEN SCREEN SIZE CHANGES
   // ==================================================
 
   useEffect(() => {
     const desktopMediaQuery =
       window.matchMedia("(min-width: 1024px)");
-
 
     function handleScreenChange() {
       setMobileOpen(false);
@@ -337,12 +366,10 @@ function NavigationContent({
       setCategoriesOpen(false);
     }
 
-
     desktopMediaQuery.addEventListener(
       "change",
       handleScreenChange
     );
-
 
     return () => {
       desktopMediaQuery.removeEventListener(
@@ -350,6 +377,7 @@ function NavigationContent({
         handleScreenChange
       );
     };
+
   }, []);
 
 
@@ -365,17 +393,17 @@ function NavigationContent({
         className={[
           "mc-container hidden min-h-16",
           "items-center justify-between",
-          "gap-5 lg:flex",
+          "gap-3 lg:flex xl:gap-5",
         ].join(" ")}
       >
 
-        <div className="flex items-center gap-5 xl:gap-9">
+        <div className="flex min-w-0 items-center gap-3 xl:gap-7">
 
           {/* Desktop category dropdown */}
 
           <div
             ref={categoryContainerRef}
-            className="relative"
+            className="relative shrink-0"
             onBlur={(event) => {
               if (
                 !event.currentTarget.contains(
@@ -393,19 +421,18 @@ function NavigationContent({
               aria-expanded={categoriesOpen}
               aria-controls={desktopCategoryId}
               onClick={() => {
-
                 setMobileOpen(false);
 
                 setCategoriesOpen(
                   (current) => !current
                 );
-
               }}
               className={[
                 "inline-flex min-h-11",
                 "items-center justify-between",
                 "gap-3 rounded-xl",
                 "bg-[#10243A] px-4 py-3",
+                "whitespace-nowrap",
                 "text-sm font-bold text-white",
                 "transition-colors",
                 "hover:bg-[#143E65]",
@@ -418,17 +445,16 @@ function NavigationContent({
                 aria-hidden="true"
               />
 
-
               <span>
                 All categories
               </span>
-
 
               <ChevronDown
                 size={16}
                 aria-hidden="true"
                 className={[
                   "motion-safe:transition-transform",
+
                   categoriesOpen
                     ? "rotate-180"
                     : "",
@@ -465,14 +491,12 @@ function NavigationContent({
           {/* Desktop page navigation */}
 
           {NAVIGATION_LINKS.map((link) => (
-
             <NavigationLink
               key={link.href}
               link={link}
               activeHref={activeHref}
               onClick={closeMenus}
             />
-
           ))}
 
         </div>
@@ -498,8 +522,7 @@ function NavigationContent({
             className="h-5 w-5"
           />
 
-
-          <span>
+          <span className="sr-only xl:not-sr-only">
             Talk to our team
           </span>
 
@@ -532,13 +555,11 @@ function NavigationContent({
                 : "Open navigation"
             }
             onClick={() => {
-
               setCategoriesOpen(false);
 
               setMobileOpen(
                 (current) => !current
               );
-
             }}
             className={[
               "inline-flex min-h-11 shrink-0",
@@ -550,21 +571,16 @@ function NavigationContent({
           >
 
             {mobileOpen ? (
-
               <X
                 size={20}
                 aria-hidden="true"
               />
-
             ) : (
-
               <Menu
                 size={20}
                 aria-hidden="true"
               />
-
             )}
-
 
             Menu
 
@@ -578,8 +594,7 @@ function NavigationContent({
             className="flex items-center gap-3 sm:gap-5"
           >
 
-            {NAVIGATION_LINKS.slice(1).map((link) => (
-
+            {QUICK_NAVIGATION_LINKS.map((link) => (
               <NavigationLink
                 key={link.href}
                 link={link}
@@ -587,7 +602,6 @@ function NavigationContent({
                 onClick={closeMenus}
                 quick
               />
-
             ))}
 
           </nav>
@@ -612,7 +626,6 @@ function NavigationContent({
           <div className="space-y-1">
 
             {NAVIGATION_LINKS.map((link) => (
-
               <NavigationLink
                 key={link.href}
                 link={link}
@@ -620,7 +633,6 @@ function NavigationContent({
                 onClick={closeMenus}
                 mobile
               />
-
             ))}
 
           </div>
@@ -631,11 +643,8 @@ function NavigationContent({
           <div className="mt-5 border-t border-slate-100 pt-5">
 
             <h2 className="mb-3 px-3 text-xs font-bold uppercase tracking-widest text-[#B94700]">
-
               Shop by category
-
             </h2>
-
 
             <div className="space-y-1">
 
@@ -670,7 +679,6 @@ function NavigationContent({
               aria-hidden="true"
             />
 
-
             My account
 
           </Link>
@@ -697,7 +705,6 @@ function NavigationContent({
               className="h-5 w-5"
             />
 
-
             Talk to our team
 
           </a>
@@ -722,31 +729,34 @@ function NavigationWithRoute({
 
   const searchParams = useSearchParams();
 
-
   const isOffersPage =
     pathname === "/shop" &&
     searchParams?.get("offers") === "true";
-
 
   const activeCategory =
     pathname === "/shop"
       ? searchParams?.get("category") || ""
       : "";
 
-
   let activeHref = "";
-
 
   if (pathname === "/") {
     activeHref = "/";
+
   } else if (isOffersPage) {
     activeHref = "/shop?offers=true";
+
   } else if (pathname === "/shop") {
     activeHref = "/shop";
+
+  } else if (
+    pathname === "/solar-calculator"
+  ) {
+    activeHref = "/solar-calculator";
+
   } else if (pathname === "/contact") {
     activeHref = "/contact";
   }
-
 
   return (
     <NavigationContent

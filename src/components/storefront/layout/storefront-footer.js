@@ -5,8 +5,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import BrandWordmark from
-  "./brand-wordmark";
+import BrandWordmark from "./brand-wordmark";
 
 import SocialLinks from
   "@/components/storefront/social-links";
@@ -27,44 +26,36 @@ import {
 
 
 // ==================================================
-// MCTELL CUSTOMS
-// PREMIUM STOREFRONT FOOTER
-// ==================================================
-
-
-// ==================================================
 // QUICK SHOPPING LINKS
 // ==================================================
 
 const SHOPPING_LINKS = [
   {
     label: "Home",
-
     href: "/",
   },
   {
     label: "Shop products",
-
     href: "/shop",
   },
   {
     label: "Featured products",
-
     href: "/shop?featured=true",
   },
   {
     label: "Special offers",
-
     href: "/shop?offers=true",
   },
   {
+    label: "Solar calculator",
+    href: "/solar-calculator",
+  },
+  {
     label: "My account",
-
     href: "/account",
   },
   {
     label: "Contact us",
-
     href: "/contact",
   },
 ];
@@ -76,20 +67,14 @@ const SHOPPING_LINKS = [
 
 function FooterHeading({
   id,
-
   children,
 }) {
   return (
     <h2
       id={id}
-      className={[
-        "mb-5 text-base",
-        "font-bold text-[#FFAA70]",
-      ].join(" ")}
+      className="mb-5 text-base font-bold text-[#FFAA70]"
     >
-
       {children}
-
     </h2>
   );
 }
@@ -101,7 +86,6 @@ function FooterHeading({
 
 function FooterLink({
   href,
-
   children,
 }) {
   return (
@@ -114,15 +98,15 @@ function FooterLink({
         "font-medium text-slate-300",
         "transition-colors",
         "hover:text-[#FFAA70]",
+        "focus-visible:outline",
+        "focus-visible:outline-2",
+        "focus-visible:outline-offset-2",
+        "focus-visible:outline-[#FFAA70]",
       ].join(" ")}
     >
-
       <span>
-
         {children}
-
       </span>
-
 
       <ArrowRight
         size={13}
@@ -135,7 +119,6 @@ function FooterLink({
           "motion-safe:group-hover:translate-x-0.5",
         ].join(" ")}
       />
-
     </Link>
   );
 }
@@ -151,33 +134,22 @@ function FooterBrand() {
       aria-label="About Mctell Customs"
       className="min-w-0 sm:col-span-2 lg:col-span-1"
     >
-
       <BrandWordmark dark />
 
-
       <p className="mt-6 max-w-sm text-sm leading-7 text-slate-300">
-
         Explore our product collections and
         connect with our team for retail
         and wholesale purchasing enquiries
         in {BUSINESS_CONFIG.country}.
-
       </p>
 
-
       <div className="mt-7">
-
         <h2 className="mb-4 text-sm font-bold text-white">
-
           Follow us
-
         </h2>
 
-
         <SocialLinks dark />
-
       </div>
-
     </section>
   );
 }
@@ -193,36 +165,25 @@ function FooterShoppingLinks() {
       aria-labelledby="footer-shopping-heading"
       className="min-w-0"
     >
-
       <FooterHeading
         id="footer-shopping-heading"
       >
-
         Explore our store
-
       </FooterHeading>
-
 
       <ul className="space-y-2">
 
         {SHOPPING_LINKS.map((link) => (
-
           <li key={link.href}>
 
-            <FooterLink
-              href={link.href}
-            >
-
+            <FooterLink href={link.href}>
               {link.label}
-
             </FooterLink>
 
           </li>
-
         ))}
 
       </ul>
-
     </nav>
   );
 }
@@ -235,33 +196,23 @@ function FooterShoppingLinks() {
 function FooterCategoryLinks({
   categories = [],
 }) {
-
-  // Keep the footer compact while preserving
-  // the database category display order.
-
   const visibleCategories =
     categories.slice(0, 8);
-
 
   return (
     <nav
       aria-labelledby="footer-categories-heading"
       className="min-w-0"
     >
-
       <FooterHeading
         id="footer-categories-heading"
       >
-
         Shop by category
-
       </FooterHeading>
-
 
       <ul className="space-y-2">
 
         {visibleCategories.map((category) => (
-
           <li key={category.id}>
 
             <FooterLink
@@ -269,28 +220,19 @@ function FooterCategoryLinks({
                 `/shop?category=${encodeURIComponent(category.slug)}`
               }
             >
-
               {category.name}
-
             </FooterLink>
 
           </li>
-
         ))}
 
-
         <li>
-
           <FooterLink href="/shop">
-
             Browse all products
-
           </FooterLink>
-
         </li>
 
       </ul>
-
     </nav>
   );
 }
@@ -306,21 +248,15 @@ function FooterContactDetails() {
       aria-labelledby="footer-contact-heading"
       className="min-w-0 sm:col-span-2 lg:col-span-1"
     >
-
       <FooterHeading
         id="footer-contact-heading"
       >
-
         Get in touch
-
       </FooterHeading>
-
 
       <address className="not-italic">
 
         <div className="space-y-4">
-
-          {/* Official telephone contact */}
 
           <a
             href={getPhoneLink()}
@@ -332,7 +268,6 @@ function FooterContactDetails() {
               "hover:text-[#FFAA70]",
             ].join(" ")}
           >
-
             <span
               className={[
                 "flex h-10 w-10 shrink-0",
@@ -341,25 +276,16 @@ function FooterContactDetails() {
                 "text-[#FFAA70]",
               ].join(" ")}
             >
-
               <SocialIcon
                 name="phone"
                 className="h-5 w-5"
               />
-
             </span>
-
 
             <span>
-
               {BUSINESS_CONFIG.contact.phoneDisplay}
-
             </span>
-
           </a>
-
-
-          {/* Official email contact */}
 
           <a
             href={getEmailLink()}
@@ -371,7 +297,6 @@ function FooterContactDetails() {
               "hover:text-[#FFAA70]",
             ].join(" ")}
           >
-
             <span
               className={[
                 "flex h-10 w-10 shrink-0",
@@ -380,21 +305,15 @@ function FooterContactDetails() {
                 "text-[#FFAA70]",
               ].join(" ")}
             >
-
               <SocialIcon
                 name="email"
                 className="h-5 w-5"
               />
-
             </span>
-
 
             <span className="min-w-0 [overflow-wrap:anywhere]">
-
               {BUSINESS_CONFIG.contact.email}
-
             </span>
-
           </a>
 
         </div>
@@ -420,26 +339,20 @@ function FooterContactDetails() {
           "hover:bg-orange-300",
         ].join(" ")}
       >
-
         <SocialIcon
           name="whatsapp"
           className="h-5 w-5 shrink-0"
         />
 
-
         <span>
-
           Chat on WhatsApp
-
         </span>
-
 
         <ArrowUpRight
           size={15}
           aria-hidden="true"
           className="shrink-0"
         />
-
       </a>
 
 
@@ -461,16 +374,13 @@ function FooterContactDetails() {
           "hover:bg-white/10",
         ].join(" ")}
       >
-
         Wholesale quotations
-
 
         <ArrowUpRight
           size={15}
           aria-hidden="true"
           className="shrink-0"
         />
-
       </a>
 
     </section>
@@ -499,17 +409,13 @@ function FooterBottom({
           "sm:text-left",
         ].join(" ")}
       >
-
         <p>
-
-          ©{" "}
+          {"\u00A9"}{" "}
 
           {copyrightYear && `${copyrightYear} `}
 
           {BUSINESS_CONFIG.name}. All rights reserved.
-
         </p>
-
 
         <Link
           href="/contact"
@@ -520,15 +426,12 @@ function FooterBottom({
             "hover:text-[#FFAA70]",
           ].join(" ")}
         >
-
           Connect with our team
-
 
           <ArrowRight
             size={15}
             aria-hidden="true"
           />
-
         </Link>
 
       </div>
@@ -544,7 +447,6 @@ function FooterBottom({
 
 export default function StorefrontFooter({
   categories = [],
-
   copyrightYear = null,
 }) {
   return (
@@ -571,7 +473,6 @@ export default function StorefrontFooter({
           "border-[#FF6B00]/10",
         ].join(" ")}
       />
-
 
       <div
         aria-hidden="true"
@@ -600,28 +501,19 @@ export default function StorefrontFooter({
         >
 
           <div className="col-span-2 lg:col-span-1">
-
             <FooterBrand />
-
           </div>
 
-
           <FooterShoppingLinks />
-
 
           <FooterCategoryLinks
             categories={categories}
           />
 
-
           <FooterContactDetails />
 
         </div>
-
       </div>
-
-
-      {/* Copyright and closing information */}
 
       <FooterBottom
         copyrightYear={copyrightYear}

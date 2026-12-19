@@ -1,9 +1,21 @@
-
 "use server";
 
 import { z } from "zod";
+
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+
+import {
+  createClient,
+} from "@/lib/supabase/server";
+
+import {
+  getPostAuthDestination,
+} from "@/lib/auth/post-auth-destination";
+
+
+// ==================================================
+// REGISTRATION VALIDATION
+// ==================================================
 
 const registrationSchema = z
   .object({
@@ -11,40 +23,70 @@ const registrationSchema = z
 
     password: z
       .string()
-      .min(12, "Use at least 12 characters.")
+      .min(
+        12,
+        "Use at least 12 characters."
+      )
       .refine(
-        (value) => new TextEncoder().encode(value).length <= 72,
+        (value) =>
+          new TextEncoder()
+            .encode(value)
+            .length <= 72,
+
         "Your password is too long."
       ),
 
     confirmPassword: z.string(),
   })
+
   .refine(
-    (data) => data.password === data.confirmPassword,
+    (data) =>
+      data.password === data.confirmPassword,
+
     {
-      message: "Passwords do not match.",
+      message:
+        "Passwords do not match.",
+
       path: ["confirmPassword"],
     }
   );
 
-export async function register(previousState, formData) {
-  const result = registrationSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
-    confirmPassword: formData.get("confirmPassword"),
-  });
+
+// ==================================================
+// CUSTOMER REGISTRATION
+// ==================================================
+
+export async function register(
+  previousState,
+  formData
+) {
+  const result =
+    registrationSchema.safeParse({
+      email: formData.get("email"),
+
+      password: formData.get("password"),
+
+      confirmPassword:
+        formData.get("confirmPassword"),
+    });
 
   if (!result.success) {
     return {
-      error: result.error.issues[0].message,
+      error:
+        result.error.issues[0].message,
+
       success: false,
     };
   }
 
   const supabase = await createClient();
 
-  const { data, error } = await supabase.auth.signUp({
+  const {
+    data,
+    error,
+  } = await supabase.auth.signUp({
     email: result.data.email,
+
     password: result.data.password,
   });
 
@@ -56,35 +98,53 @@ export async function register(previousState, formData) {
       return {
         error:
           "Unable to complete registration. Please try again later.",
+
         success: false,
       };
     }
   }
 
-  // Email confirmation must be enabled in Supabase.
+  // Email confirmation must remain enabled
+  // in the hosted Supabase project.
+
   if (data?.session) {
-    await supabase.auth.signOut({ scope: "local" });
+    await supabase.auth.signOut({
+      scope: "local",
+    });
 
     return {
-      error: "Registration configuration error. Contact support.",
+      error:
+        "Registration configuration error. Contact support.",
+
       success: false,
     };
   }
 
   return {
     error: "",
+
     success: true,
+
     message:
       "If your email is eligible for registration, check your inbox for a confirmation link.",
   };
 }
 
-export async function confirmEmail(formData) {
+
+// ==================================================
+// SECURE EMAIL CONFIRMATION
+// ==================================================
+
+export async function confirmEmail(
+  formData
+) {
   const token = z
     .string()
     .min(1)
     .max(512)
-    .safeParse(formData.get("token_hash"));
+    .safeParse(
+      formData.get("token_hash")
+    );
 
   if (!token.success) {
     redirect("/auth/confirm?invalid=1");
@@ -92,8 +152,12 @@ export async function confirmEmail(formData) {
 
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.verifyOtp({
+  const {
+    data,
+    error,
+  } = await supabase.auth.verifyOtp({
     token_hash: token.data,
+
     type: "email",
   });
 
@@ -101,5 +165,18 @@ export async function confirmEmail(formData) {
     redirect("/auth/confirm?invalid=1");
   }
 
-  redirect("/account");
+  if (
+    !data?.session ||
+    !data?.user?.id
+  ) {
+    redirect("/login");
+  }
+
+  const destination =
+    await getPostAuthDestination(
+      supabase,
+      data.user.id
+    );
+
+  redirect(destination);
 }

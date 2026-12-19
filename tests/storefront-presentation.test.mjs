@@ -1,4 +1,3 @@
-
 import test from "node:test";
 
 import assert from "node:assert/strict";
@@ -27,6 +26,7 @@ import {
 
 import {
   getCloudinaryImageUrl,
+  getCloudinaryImageSrcSet,
   getProductCoverImage,
   getProductGalleryImages,
 } from "../src/lib/storefront/images.js";
@@ -36,6 +36,10 @@ import {
   getProductCardData,
 } from "../src/lib/storefront/presentation.js";
 
+
+// ==================================================
+// OFFICIAL BUSINESS CONTACTS
+// ==================================================
 
 test("official WhatsApp number is correct", () => {
   assert.equal(
@@ -110,6 +114,11 @@ test("email subject is encoded", () => {
   );
 });
 
+
+// ==================================================
+// PRODUCT AND WHOLESALE ENQUIRIES
+// ==================================================
+
 test("product enquiry includes the product and variant", () => {
   const url = new URL(
     getProductWhatsAppLink({
@@ -151,7 +160,12 @@ test("wholesale enquiry includes the product name", () => {
   );
 });
 
-test("all three official social links exist", () => {
+
+// ==================================================
+// OFFICIAL SOCIAL MEDIA CHANNELS
+// ==================================================
+
+test("all four official social links exist", () => {
   const links = getSocialLinks();
 
   assert.deepEqual(
@@ -163,6 +177,7 @@ test("all three official social links exist", () => {
       "facebook",
       "instagram",
       "tiktok",
+      "whatsapp",
     ]
   );
 });
@@ -170,24 +185,42 @@ test("all three official social links exist", () => {
 test("social links preserve official destinations", () => {
   const links = getSocialLinks();
 
+  const destinations = new Map(
+    links.map((link) => [
+      link.id,
+      link.href,
+    ])
+  );
+
   assert.equal(
-    links[0].href,
+    destinations.get("facebook"),
 
     "https://www.facebook.com/share/1JPEutbPgZ/"
   );
 
   assert.equal(
-    links[1].href,
+    destinations.get("instagram"),
 
     "https://www.instagram.com/mctellcustomslight?evlk=eGRqa3F3ajBucGx4"
   );
 
   assert.equal(
-    links[2].href,
+    destinations.get("tiktok"),
 
     "https://www.tiktok.com/@mctellscustoms"
   );
+
+  assert.equal(
+    destinations.get("whatsapp"),
+
+    "https://whatsapp.com/channel/0029VbE3KmvAu3aN3KqqLd2T"
+  );
 });
+
+
+// ==================================================
+// MONEY AND PRICE FORMATTING
+// ==================================================
 
 test("money converts to exact integer cents", () => {
   assert.equal(
@@ -263,9 +296,14 @@ test("price ranges are formatted correctly", () => {
       "5000"
     ),
 
-    "KSh 2,500 – KSh 5,000"
+    "KSh 2,500 \u2013 KSh 5,000"
   );
 });
+
+
+// ==================================================
+// VARIANT AND PRODUCT PRICING
+// ==================================================
 
 test("variant discounts use matching prices", () => {
   const pricing = getVariantPricing({
@@ -326,6 +364,11 @@ test("multi-variant product shows a starting price", () => {
   );
 });
 
+
+// ==================================================
+// WHOLESALE PRICING
+// ==================================================
+
 test("wholesale tiers are ordered by quantity", () => {
   const tiers =
     formatWholesaleTiers([
@@ -367,7 +410,12 @@ test("missing wholesale tiers return an empty array", () => {
   );
 });
 
-test("Cloudinary URL contains optimized transformations", () => {
+
+// ==================================================
+// CLOUDINARY IMAGE OPTIMIZATION
+// ==================================================
+
+test("Cloudinary URL contains optimized chained transformations", () => {
   assert.equal(
     getCloudinaryImageUrl({
       cloudName: "example-cloud",
@@ -379,7 +427,7 @@ test("Cloudinary URL contains optimized transformations", () => {
       size: "card",
     }),
 
-    "https://res.cloudinary.com/example-cloud/image/upload/f_auto,q_auto:good,c_limit,w_640/v123/products/example"
+    "https://res.cloudinary.com/example-cloud/image/upload/c_limit,w_640/q_auto:good/f_auto/v123/products/example"
   );
 });
 
@@ -394,7 +442,7 @@ test("hero images use larger image widths", () => {
     });
 
   assert.ok(
-    url.includes("w_1440")
+    url.includes("c_limit,w_1440")
   );
 });
 
@@ -421,6 +469,126 @@ test("image path traversal is rejected", () => {
     null
   );
 });
+
+
+// ==================================================
+// RESPONSIVE CLOUDINARY DELIVERY
+// ==================================================
+
+test("custom image widths are limited to the maximum delivery width", () => {
+  const url =
+    getCloudinaryImageUrl({
+      cloudName: "example-cloud",
+
+      publicId: "products/example",
+
+      width: 2400,
+    });
+
+  assert.equal(
+    url,
+
+    "https://res.cloudinary.com/example-cloud/image/upload/c_limit,w_1440/q_auto:good/f_auto/products/example"
+  );
+});
+
+test("responsive card images do not exceed the original image width", () => {
+  const srcSet =
+    getCloudinaryImageSrcSet({
+      cloudName: "example-cloud",
+
+      publicId: "products/example",
+
+      version: 123,
+
+      originalWidth: 700,
+
+      size: "card",
+    });
+
+  const expectedWidths = [
+    240,
+    320,
+    480,
+    640,
+    700,
+  ];
+
+  const expectedCandidates =
+    expectedWidths.map(
+      (width) =>
+        `https://res.cloudinary.com/example-cloud/image/upload/c_limit,w_${width}/q_auto:good/f_auto/v123/products/example ${width}w`
+    );
+
+  assert.equal(
+    srcSet,
+
+    expectedCandidates.join(", ")
+  );
+});
+
+test("responsive hero images respect the maximum delivery width", () => {
+  const srcSet =
+    getCloudinaryImageSrcSet({
+      cloudName: "example-cloud",
+
+      publicId: "products/example",
+
+      originalWidth: 3000,
+
+      size: "hero",
+    });
+
+  assert.ok(srcSet);
+
+  const widths =
+    srcSet.split(", ").map(
+      (candidate) =>
+        Number(
+          candidate
+            .match(/ (\d+)w$/)?.[1]
+        )
+    );
+
+  assert.deepEqual(
+    widths,
+
+    [
+      240,
+      320,
+      480,
+      640,
+      960,
+      1000,
+      1440,
+    ]
+  );
+
+  assert.equal(
+    Math.max(...widths),
+
+    1440
+  );
+});
+
+test("responsive images without original dimensions return null", () => {
+  assert.equal(
+    getCloudinaryImageSrcSet({
+      cloudName: "example-cloud",
+
+      publicId: "products/example",
+
+      originalWidth: null,
+    }),
+
+    null
+  );
+});
+
+
+// ==================================================
+// PRODUCT COVER AND GALLERY IMAGES
+// ==================================================
 
 test("missing cover image is handled safely", () => {
   const image =
@@ -472,6 +640,61 @@ test("gallery is limited to five images", () => {
   );
 });
 
+test("gallery images respect their configured display order", () => {
+  const gallery =
+    getProductGalleryImages(
+      [
+        {
+          image_id: "third",
+
+          cloudinary_public_id:
+            "products/image-third",
+
+          sort_order: 2,
+        },
+
+        {
+          image_id: "first",
+
+          cloudinary_public_id:
+            "products/image-first",
+
+          sort_order: 0,
+        },
+
+        {
+          image_id: "second",
+
+          cloudinary_public_id:
+            "products/image-second",
+
+          sort_order: 1,
+        },
+      ],
+
+      {
+        cloudName: "example-cloud",
+      }
+    );
+
+  assert.deepEqual(
+    gallery.map(
+      (image) => image.id
+    ),
+
+    [
+      "first",
+      "second",
+      "third",
+    ]
+  );
+});
+
+
+// ==================================================
+// PRODUCT AVAILABILITY
+// ==================================================
+
 test("in-stock product is purchasable", () => {
   assert.equal(
     getAvailabilityPresentation(
@@ -511,6 +734,11 @@ test("unknown availability fails closed", () => {
     false
   );
 });
+
+
+// ==================================================
+// PRODUCT CARD PRESENTATION
+// ==================================================
 
 test("invalid product slugs are rejected", () => {
   assert.equal(
