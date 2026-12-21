@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import {
   UserRound,
+
   ArrowUpRight,
 } from "lucide-react";
 
@@ -16,6 +17,9 @@ import StorefrontNavigation from
 
 import CartLink from
   "@/components/storefront/cart/cart-link";
+
+import WishlistLink from
+  "@/components/storefront/wishlist/wishlist-link";
 
 import SocialIcon from
   "@/components/storefront/social-icon";
@@ -52,9 +56,6 @@ function BusinessCommunicationBar() {
           "sm:gap-5",
         ].join(" ")}
       >
-
-
-        {/* Official WhatsApp contact */}
 
         <a
           href={getWhatsAppLink()}
@@ -104,7 +105,7 @@ function BusinessCommunicationBar() {
         </a>
 
 
-        {/* Official social media links */}
+        {/* Official social media destinations */}
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
 
@@ -154,9 +155,9 @@ function CustomerAccountLink() {
       href="/account"
       aria-label="My account"
       className={[
-        "group inline-flex min-h-11",
+        "group hidden min-h-11",
         "shrink-0 items-center gap-3",
-        "rounded-xl",
+        "rounded-xl sm:inline-flex",
         "text-[#10243A]",
         "hover:text-[#B94700]",
         "focus-visible:outline-2",
@@ -186,12 +187,44 @@ function CustomerAccountLink() {
 
 
       <span className="hidden text-sm font-bold xl:inline">
-
         My account
-
       </span>
 
     </Link>
+  );
+}
+
+
+// ==================================================
+// SHARED HEADER ACTION STYLING
+// ==================================================
+
+const HEADER_ACTION_CLASSES = [
+  "h-11 min-w-11 shrink-0",
+  "bg-[#F8F6F2]",
+  "text-[#10243A]",
+  "transition-colors",
+  "hover:bg-orange-50",
+  "hover:text-[#B94700]",
+  "sm:h-12 sm:min-w-12",
+  "focus-visible:outline-2",
+  "focus-visible:outline-offset-2",
+  "focus-visible:outline-[#143E65]",
+].join(" ");
+
+
+// ==================================================
+// CUSTOMER WISHLIST LINK
+// ==================================================
+
+function CustomerWishlistLink() {
+  return (
+    <WishlistLink
+      showLabel={false}
+      className={
+        HEADER_ACTION_CLASSES
+      }
+    />
   );
 }
 
@@ -204,18 +237,9 @@ function CustomerCartLink() {
   return (
     <CartLink
       showLabel={false}
-      className={[
-        "h-11 min-w-11 shrink-0",
-        "bg-[#F8F6F2]",
-        "text-[#10243A]",
-        "transition-colors",
-        "hover:bg-orange-50",
-        "hover:text-[#B94700]",
-        "sm:h-12 sm:min-w-12",
-        "focus-visible:outline-2",
-        "focus-visible:outline-offset-2",
-        "focus-visible:outline-[#143E65]",
-      ].join(" ")}
+      className={
+        HEADER_ACTION_CLASSES
+      }
     />
   );
 }
@@ -249,7 +273,7 @@ function MainHeader() {
         </div>
 
 
-        {/* Responsive product search */}
+        {/* Responsive search */}
 
         <StorefrontSearch
           id="header-product-search"
@@ -260,7 +284,7 @@ function MainHeader() {
         />
 
 
-        {/* Customer account and shopping cart */}
+        {/* Customer account, wishlist and cart */}
 
         <div
           className={[
@@ -274,6 +298,7 @@ function MainHeader() {
 
           <CustomerAccountLink />
 
+          <CustomerWishlistLink />
 
           <CustomerCartLink />
 
@@ -306,9 +331,7 @@ function WholesaleEnquiryStrip() {
       >
 
         <span>
-
           Shopping for your business?
-
         </span>
 
 
@@ -355,14 +378,11 @@ export default function StorefrontHeader({
 
       <BusinessCommunicationBar />
 
-
       <MainHeader />
-
 
       <StorefrontNavigation
         categories={categories}
       />
-
 
       <WholesaleEnquiryStrip />
 

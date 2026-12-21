@@ -40,6 +40,9 @@ import SocialIcon from
 import ProductPurchaseControls from
   "@/components/storefront/cart/product-purchase-controls";
 
+import FavoriteButton from
+  "@/components/storefront/wishlist/favorite-button";
+
 
 // ==================================================
 // PAGE METADATA
@@ -47,7 +50,7 @@ import ProductPurchaseControls from
 
 export const metadata = {
   title:
-    "Product Details | Mctell Customs",
+    "Product Details | McTell Customs",
 };
 
 
@@ -122,7 +125,9 @@ function ProductOption({
             Wholesale price tiers
           </p>
 
+
           {tiers.map((tier) => (
+
             <div
               key={tier.tierId}
               className="flex flex-wrap justify-between gap-2 border-b border-slate-50 py-2 text-sm text-slate-600"
@@ -137,15 +142,20 @@ function ProductOption({
               </span>
 
             </div>
+
           ))}
 
 
           {variant.minimum_bulk_quantity > 1 && (
             <p className="mt-3 text-xs leading-5 text-slate-600">
+
               This option requires at least{" "}
+
               {variant.minimum_bulk_quantity}
+
               {" "}units to qualify for
               wholesale pricing.
+
             </p>
           )}
 
@@ -160,7 +170,7 @@ function ProductOption({
       )}
 
 
-      {/* Interactive purchasing controls */}
+      {/* Interactive retail and wholesale purchasing */}
 
       <ProductPurchaseControls
         productSlug={product.slug}
@@ -225,6 +235,85 @@ function ProductOption({
 
 
 // ==================================================
+// PRODUCT PHOTOGRAPHY
+// ==================================================
+
+function ProductGallery({
+  images,
+}) {
+  const gallery =
+    getProductGalleryImages(images);
+
+  const cover =
+    gallery[0];
+
+  return (
+    <section
+      aria-label="Product photographs"
+      className="min-w-0"
+    >
+
+      <div className="relative aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-white">
+
+        {cover ? (
+
+          <Image
+            src={cover.src}
+            alt={cover.alt}
+            fill
+            unoptimized
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-contain p-4 sm:p-6"
+          />
+
+        ) : (
+
+          <div className="flex h-full items-center justify-center text-slate-400">
+
+            <Package
+              size={80}
+              aria-hidden="true"
+            />
+
+          </div>
+
+        )}
+
+      </div>
+
+
+      {gallery.length > 1 && (
+        <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
+
+          {gallery.slice(1).map((image) => (
+
+            <div
+              key={image.id}
+              className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white"
+            >
+
+              <Image
+                src={image.src}
+                alt={image.alt}
+                fill
+                unoptimized
+                sizes="150px"
+                className="object-contain p-2"
+              />
+
+            </div>
+
+          ))}
+
+        </div>
+      )}
+
+    </section>
+  );
+}
+
+
+// ==================================================
 // LIVE PRODUCT CONTENT
 // ==================================================
 
@@ -249,12 +338,6 @@ async function ProductContent({
     images,
   } = details;
 
-  const gallery =
-    getProductGalleryImages(images);
-
-  const cover =
-    gallery[0];
-
   const pricing =
     getProductPricePresentation(
       product
@@ -268,7 +351,8 @@ async function ProductContent({
   return (
     <main className="mc-container py-7 sm:py-10">
 
-      {/* Breadcrumb */}
+
+      {/* Breadcrumb navigation */}
 
       <nav
         aria-label="Breadcrumb"
@@ -279,17 +363,13 @@ async function ProductContent({
           Home
         </Link>
 
-
         <span aria-hidden="true">/</span>
-
 
         <Link href="/shop">
           Shop
         </Link>
 
-
         <span aria-hidden="true">/</span>
-
 
         <span aria-current="page">
           {product.name}
@@ -303,61 +383,9 @@ async function ProductContent({
 
         {/* Product photography */}
 
-        <section
-          aria-label="Product photographs"
-          className="min-w-0"
-        >
-
-          <div className="relative aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-white">
-
-            {cover ? (
-              <Image
-                src={cover.src}
-                alt={cover.alt}
-                fill
-                unoptimized
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-contain p-4 sm:p-6"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-slate-400">
-
-                <Package
-                  size={80}
-                  aria-hidden="true"
-                />
-
-              </div>
-            )}
-
-          </div>
-
-
-          {gallery.length > 1 && (
-            <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
-
-              {gallery.slice(1).map((image) => (
-                <div
-                  key={image.id}
-                  className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-white"
-                >
-
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    unoptimized
-                    sizes="150px"
-                    className="object-contain p-2"
-                  />
-
-                </div>
-              ))}
-
-            </div>
-          )}
-
-        </section>
+        <ProductGallery
+          images={images}
+        />
 
 
         {/* Product information */}
@@ -381,14 +409,26 @@ async function ProductContent({
           )}
 
 
+          {/* Retail pricing and product availability */}
+
           <p className="mt-6 text-3xl font-extrabold text-[#B94700]">
             {pricing.label}
           </p>
 
-
           <p className="mt-3 text-sm font-semibold text-slate-700">
             {availability.label}
           </p>
+
+
+          {/* Functional product favorites */}
+
+          <FavoriteButton
+            productId={product.product_id}
+            slug={product.slug}
+            productName={product.name}
+            showLabel
+            className="mt-5"
+          />
 
 
           {product.short_description && (
@@ -450,7 +490,6 @@ async function ProductContent({
               Select product options
             </h2>
 
-
             <p className="text-sm leading-6 text-slate-600">
               Choose your preferred option
               and quantity. Eligible wholesale
@@ -460,11 +499,13 @@ async function ProductContent({
 
 
             {variants.map((variant) => (
+
               <ProductOption
                 key={variant.variant_id}
                 product={product}
                 variant={variant}
               />
+
             ))}
 
           </section>
@@ -474,7 +515,7 @@ async function ProductContent({
       </div>
 
 
-      {/* Full product description */}
+      {/* Product description */}
 
       {product.description && (
         <section
@@ -488,7 +529,6 @@ async function ProductContent({
           >
             Product description
           </h2>
-
 
           <p className="mt-5 whitespace-pre-wrap break-words leading-8 text-slate-600">
             {product.description}
@@ -512,9 +552,11 @@ function ProductLoading() {
       className="mc-container py-16"
       role="status"
     >
+
       <p className="text-sm text-slate-600">
         Loading product information...
       </p>
+
     </div>
   );
 }

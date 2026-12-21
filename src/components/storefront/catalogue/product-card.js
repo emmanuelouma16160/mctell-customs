@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import {
   ArrowUpRight,
+
   ShoppingCart,
 } from "lucide-react";
 
@@ -9,9 +10,14 @@ import {
   getProductCardData,
 } from "@/lib/storefront/presentation";
 
-import ProductArtwork from "./product-artwork";
+import ProductArtwork from
+  "./product-artwork";
 
-import styles from "./product-card.module.css";
+import FavoriteButton from
+  "@/components/storefront/wishlist/favorite-button";
+
+import styles from
+  "./product-card.module.css";
 
 
 // ==================================================
@@ -39,7 +45,9 @@ function getBadgeClass(badge) {
 
   if (
     label.includes("offer") ||
+
     label.includes("sale") ||
+
     label.includes("discount")
   ) {
     return styles.offerBadge;
@@ -68,6 +76,7 @@ function ProductBadges({
     <div className={styles.badgeContainer}>
 
       {badges.map((badge) => (
+
         <span
           key={badge}
           className={[
@@ -76,8 +85,11 @@ function ProductBadges({
             getBadgeClass(badge),
           ].join(" ")}
         >
+
           {badge}
+
         </span>
+
       ))}
 
     </div>
@@ -94,6 +106,7 @@ function ProductAvailability({
 }) {
   const toneClass =
     availabilityStyles[availability.tone] ||
+
     availabilityStyles.neutral;
 
   return (
@@ -172,6 +185,7 @@ export default function ProductCard({
   const card =
     getProductCardData(
       product,
+
       {
         size: "card",
 
@@ -185,16 +199,38 @@ export default function ProductCard({
 
   const classification =
     card.brand ||
+
     card.category ||
+
     "Mctell Customs";
 
   return (
-    <article className={styles.card}>
+    <article
+      className={[
+        styles.card,
+
+        "relative",
+      ].join(" ")}
+    >
+
+
+      {/* Independent functional favorite button */}
+
+      <FavoriteButton
+        productId={product.product_id}
+        slug={product.slug}
+        productName={card.name}
+        className="absolute right-2 top-2 z-10 sm:right-3 sm:top-3"
+      />
+
+
+      {/* Product details navigation */}
 
       <Link
         href={card.href}
         className={styles.cardLink}
       >
+
 
         {/* Responsive product photography */}
 
@@ -214,17 +250,6 @@ export default function ProductCard({
           <ProductBadges
             badges={card.badges}
           />
-
-
-          <span
-            aria-hidden="true"
-            className={styles.imageArrow}
-          >
-            <ArrowUpRight
-              size={20}
-              strokeWidth={1.9}
-            />
-          </span>
 
         </div>
 
@@ -267,4 +292,4 @@ export default function ProductCard({
 
     </article>
   );
-}s
+}
