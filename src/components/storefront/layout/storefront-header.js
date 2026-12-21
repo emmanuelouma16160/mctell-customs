@@ -14,6 +14,9 @@ import StorefrontSearch from
 import StorefrontNavigation from
   "./storefront-navigation";
 
+import CartLink from
+  "@/components/storefront/cart/cart-link";
+
 import SocialIcon from
   "@/components/storefront/social-icon";
 
@@ -23,7 +26,9 @@ import {
 
 import {
   getWhatsAppLink,
+
   getEmailLink,
+
   getSocialLinks,
 } from "@/lib/storefront/contact-links";
 
@@ -33,8 +38,8 @@ import {
 // ==================================================
 
 function BusinessCommunicationBar() {
-  const socials = getSocialLinks();
-
+  const socials =
+    getSocialLinks();
 
   return (
     <div className="bg-[#10243A] text-white">
@@ -47,6 +52,7 @@ function BusinessCommunicationBar() {
           "sm:gap-5",
         ].join(" ")}
       >
+
 
         {/* Official WhatsApp contact */}
 
@@ -66,7 +72,6 @@ function BusinessCommunicationBar() {
             name="whatsapp"
             className="h-4 w-4"
           />
-
 
           <span>
             {BUSINESS_CONFIG.contact.phoneDisplay}
@@ -92,17 +97,14 @@ function BusinessCommunicationBar() {
             className="h-4 w-4 shrink-0"
           />
 
-
           <span className="truncate">
-
             {BUSINESS_CONFIG.contact.email}
-
           </span>
 
         </a>
 
 
-        {/* Business social media links */}
+        {/* Official social media links */}
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
 
@@ -143,6 +145,83 @@ function BusinessCommunicationBar() {
 
 
 // ==================================================
+// CUSTOMER ACCOUNT LINK
+// ==================================================
+
+function CustomerAccountLink() {
+  return (
+    <Link
+      href="/account"
+      aria-label="My account"
+      className={[
+        "group inline-flex min-h-11",
+        "shrink-0 items-center gap-3",
+        "rounded-xl",
+        "text-[#10243A]",
+        "hover:text-[#B94700]",
+        "focus-visible:outline-2",
+        "focus-visible:outline-offset-2",
+        "focus-visible:outline-[#143E65]",
+      ].join(" ")}
+    >
+
+      <span
+        className={[
+          "flex h-11 w-11",
+          "shrink-0 items-center justify-center",
+          "rounded-xl bg-[#F8F6F2]",
+          "transition-colors",
+          "group-hover:bg-orange-50",
+          "sm:h-12 sm:w-12",
+        ].join(" ")}
+      >
+
+        <UserRound
+          size={24}
+          strokeWidth={1.8}
+          aria-hidden="true"
+        />
+
+      </span>
+
+
+      <span className="hidden text-sm font-bold xl:inline">
+
+        My account
+
+      </span>
+
+    </Link>
+  );
+}
+
+
+// ==================================================
+// CUSTOMER SHOPPING CART LINK
+// ==================================================
+
+function CustomerCartLink() {
+  return (
+    <CartLink
+      showLabel={false}
+      className={[
+        "h-11 min-w-11 shrink-0",
+        "bg-[#F8F6F2]",
+        "text-[#10243A]",
+        "transition-colors",
+        "hover:bg-orange-50",
+        "hover:text-[#B94700]",
+        "sm:h-12 sm:min-w-12",
+        "focus-visible:outline-2",
+        "focus-visible:outline-offset-2",
+        "focus-visible:outline-[#143E65]",
+      ].join(" ")}
+    />
+  );
+}
+
+
+// ==================================================
 // MAIN BRANDED HEADER
 // ==================================================
 
@@ -152,13 +231,14 @@ function MainHeader() {
 
       <div
         className={[
-          "grid items-center gap-3",
+          "grid min-w-0 items-center",
           "grid-cols-[minmax(0,1fr)_auto]",
-          "sm:gap-4",
+          "gap-2 sm:gap-4",
           "md:grid-cols-[auto_minmax(0,1fr)_auto]",
-          "lg:gap-8 xl:gap-12",
+          "lg:gap-6 xl:gap-10",
         ].join(" ")}
       >
+
 
         {/* Business wordmark */}
 
@@ -169,7 +249,7 @@ function MainHeader() {
         </div>
 
 
-        {/* Single responsive product search */}
+        {/* Responsive product search */}
 
         <StorefrontSearch
           id="header-product-search"
@@ -180,56 +260,22 @@ function MainHeader() {
         />
 
 
-        {/* Account and customer access */}
+        {/* Customer account and shopping cart */}
 
         <div
           className={[
             "order-2 flex shrink-0",
             "items-center justify-end",
-            "gap-3 md:order-3",
-            "lg:gap-5",
+            "gap-2 sm:gap-3",
+            "md:order-3",
+            "lg:gap-4",
           ].join(" ")}
         >
 
-          <Link
-            href="/account"
-            aria-label="My account"
-            className={[
-              "group inline-flex min-h-11",
-              "items-center gap-3",
-              "rounded-xl",
-              "text-[#10243A]",
-              "hover:text-[#B94700]",
-            ].join(" ")}
-          >
-
-            <span
-              className={[
-                "flex h-11 w-11",
-                "items-center justify-center",
-                "rounded-xl bg-[#F8F6F2]",
-                "transition-colors",
-                "group-hover:bg-orange-50",
-                "sm:h-12 sm:w-12",
-              ].join(" ")}
-            >
-
-              <UserRound
-                size={24}
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
-
-            </span>
+          <CustomerAccountLink />
 
 
-            <span className="hidden text-sm font-bold xl:inline">
-
-              My account
-
-            </span>
-
-          </Link>
+          <CustomerCartLink />
 
         </div>
 
@@ -276,7 +322,6 @@ function WholesaleEnquiryStrip() {
         >
 
           Request a wholesale quotation
-
 
           <ArrowUpRight
             size={14}

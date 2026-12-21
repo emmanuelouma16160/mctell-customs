@@ -1,6 +1,9 @@
 import Link from "next/link";
 
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  ShoppingCart,
+} from "lucide-react";
 
 import {
   getProductCardData,
@@ -65,7 +68,6 @@ function ProductBadges({
     <div className={styles.badgeContainer}>
 
       {badges.map((badge) => (
-
         <span
           key={badge}
           className={[
@@ -74,11 +76,8 @@ function ProductBadges({
             getBadgeClass(badge),
           ].join(" ")}
         >
-
           {badge}
-
         </span>
-
       ))}
 
     </div>
@@ -112,8 +111,45 @@ function ProductAvailability({
       />
 
       <span>
-
         {availability.label}
+      </span>
+
+    </div>
+  );
+}
+
+
+// ==================================================
+// PRODUCT PURCHASING ACTION
+// ==================================================
+
+function ProductAction({
+  canPurchase,
+}) {
+  const ActionIcon =
+    canPurchase
+
+      ? ShoppingCart
+
+      : ArrowUpRight;
+
+  return (
+    <div className={styles.actionContainer}>
+
+      <span className={styles.actionButton}>
+
+        {canPurchase
+
+          ? "Choose options"
+
+          : "View product"}
+
+        <ActionIcon
+          size={16}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={styles.actionArrow}
+        />
 
       </span>
 
@@ -184,12 +220,10 @@ export default function ProductCard({
             aria-hidden="true"
             className={styles.imageArrow}
           >
-
             <ArrowUpRight
               size={20}
               strokeWidth={1.9}
             />
-
           </span>
 
         </div>
@@ -200,48 +234,32 @@ export default function ProductCard({
         <div className={styles.content}>
 
           <p className={styles.classification}>
-
             {classification}
-
           </p>
 
 
           <h3 className={styles.productName}>
-
             {card.name}
-
           </h3>
 
 
           <p className={styles.price}>
-
             {card.pricing.label}
-
           </p>
 
 
           <ProductAvailability
-            availability={card.availability}
+            availability={
+              card.availability
+            }
           />
 
 
-          <div className={styles.actionContainer}>
-
-            <span className={styles.actionButton}>
-
-              View product
-
-
-              <ArrowUpRight
-                size={16}
-                strokeWidth={2}
-                aria-hidden="true"
-                className={styles.actionArrow}
-              />
-
-            </span>
-
-          </div>
+          <ProductAction
+            canPurchase={
+              card.canPurchase === true
+            }
+          />
 
         </div>
 
@@ -249,4 +267,4 @@ export default function ProductCard({
 
     </article>
   );
-}
+}s

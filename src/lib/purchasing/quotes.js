@@ -2,11 +2,13 @@ import "server-only";
 
 import {
   getProductBySlug,
-
   getProductVariants,
-
   getVariantBulkPrices,
 } from "@/lib/catalogue/queries";
+
+import {
+  getProductCoverImage,
+} from "@/lib/storefront/images";
 
 import {
   quoteVariantPurchase,
@@ -14,28 +16,18 @@ import {
 
 import {
   PURCHASE_ERROR_CODES,
-
   isValidPurchaseQuantity,
 } from "./constants.js";
 
 
-// ==================================================
-// VALIDATE PURCHASE REQUEST
-// ==================================================
-
 function isValidVariantId(value) {
   return (
     typeof value === "string" &&
-
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
       .test(value)
   );
 }
 
-
-// ==================================================
-// RESOLVE SERVER-SIDE PURCHASE QUOTATION
-// ==================================================
 
 export async function getPurchaseQuote(input) {
   if (
@@ -45,56 +37,35 @@ export async function getPurchaseQuote(input) {
   ) {
     return {
       ok: false,
-
-      code:
-        PURCHASE_ERROR_CODES.invalidVariant,
+      code: PURCHASE_ERROR_CODES.invalidVariant,
     };
   }
 
   const {
     slug,
-
     variantId,
-
     quantity,
   } = input;
-
-
-  // Reject invalid quantities before database access.
 
   if (!isValidPurchaseQuantity(quantity)) {
     return {
       ok: false,
-
-      code:
-        PURCHASE_ERROR_CODES.invalidQuantity,
+      code: PURCHASE_ERROR_CODES.invalidQuantity,
     };
   }
 
-
-  // Validate product and variant identifiers.
-
   if (
     typeof slug !== "string" ||
-
     slug.length === 0 ||
-
     slug.length > 250 ||
-
     !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ||
-
     !isValidVariantId(variantId)
   ) {
     return {
       ok: false,
-
-      code:
-        PURCHASE_ERROR_CODES.invalidVariant,
+      code: PURCHASE_ERROR_CODES.invalidVariant,
     };
   }
-
-
-  // Fetch the current published product.
 
   const product =
     await getProductBySlug(slug);
@@ -102,22 +73,14 @@ export async function getPurchaseQuote(input) {
   if (!product) {
     return {
       ok: false,
-
-      code:
-        PURCHASE_ERROR_CODES.notFound,
+      code: PURCHASE_ERROR_CODES.notFound,
     };
   }
-
-
-  // Retrieve approved public product variants.
 
   const variants =
     await getProductVariants(
       product.product_id
     );
-
-
-  // Verify that the variant belongs to this product.
 
   const variant =
     variants.find(
@@ -129,29 +92,19 @@ export async function getPurchaseQuote(input) {
   if (!variant) {
     return {
       ok: false,
-
-      code:
-        PURCHASE_ERROR_CODES.notFound,
+      code: PURCHASE_ERROR_CODES.notFound,
     };
   }
-
-
-  // Fetch current wholesale pricing from the database.
 
   const bulkPrices =
     await getVariantBulkPrices(
       variant.variant_id
     );
 
-
-  // Calculate pricing using server-retrieved information.
-
   const quote =
     quoteVariantPurchase(
       variant,
-
       quantity,
-
       bulkPrices
     );
 
@@ -159,8 +112,13 @@ export async function getPurchaseQuote(input) {
     return quote;
   }
 
-
-  // Return approved purchasing information only.
+  const cover =
+    getProductCoverImage(
+      product,
+      {
+        size: "thumbnail",
+      }
+    );
 
   return {
     ...quote,
@@ -182,6 +140,18 @@ export async function getPurchaseQuote(input) {
 
     availabilityStatus:
       variant.availability_status,
+
+    image:
+      cover.hasImage
+
+        ? {
+            src: cover.src,
+            alt: cover.alt,
+            width: cover.width,
+            height: cover.height,
+          }
+
+        : null,
 
     stockQuantityVerified:
       false,

@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 
 import Link from "next/link";
@@ -19,7 +18,9 @@ import {
 
 import {
   getProductPricePresentation,
+
   getVariantPricing,
+
   formatWholesaleTiers,
 } from "@/lib/storefront/pricing";
 
@@ -29,20 +30,209 @@ import {
 
 import {
   getProductWhatsAppLink,
+
   getWholesaleWhatsAppLink,
 } from "@/lib/storefront/contact-links";
 
 import SocialIcon from
   "@/components/storefront/social-icon";
 
+import ProductPurchaseControls from
+  "@/components/storefront/cart/product-purchase-controls";
+
+
+// ==================================================
+// PAGE METADATA
+// ==================================================
+
 export const metadata = {
-  title: "Product Details | Mctell Customs",
+  title:
+    "Product Details | Mctell Customs",
 };
+
+
+// ==================================================
+// PRODUCT PURCHASING OPTION
+// ==================================================
+
+function ProductOption({
+  product,
+
+  variant,
+}) {
+  const variantPricing =
+    getVariantPricing(variant);
+
+  const status =
+    getAvailabilityPresentation(
+      variant.availability_status
+    );
+
+  const tiers =
+    formatWholesaleTiers(
+      variant.bulkPrices
+    );
+
+  return (
+    <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+
+      <h3 className="text-lg font-bold text-[#10243A]">
+        {variant.variant_name}
+      </h3>
+
+
+      {variant.sku && (
+        <p className="mt-1 text-xs text-slate-500">
+          SKU: {variant.sku}
+        </p>
+      )}
+
+
+      <p className="mt-3 font-extrabold text-[#B94700]">
+        {variantPricing.currentPrice}
+      </p>
+
+
+      {variantPricing.hasDiscount && (
+        <p className="mt-1 text-xs text-slate-600">
+
+          <span className="line-through">
+            {variantPricing.originalPrice}
+          </span>
+
+          {" "}— Save{" "}
+
+          {variantPricing.discountPercentage}%
+
+        </p>
+      )}
+
+
+      <p className="mt-2 text-xs font-semibold text-slate-600">
+        {status.label}
+      </p>
+
+
+      {/* Wholesale pricing information */}
+
+      {tiers.length > 0 && (
+        <div className="mt-4 border-t border-slate-100 pt-4">
+
+          <p className="mb-3 text-sm font-bold text-[#10243A]">
+            Wholesale price tiers
+          </p>
+
+          {tiers.map((tier) => (
+            <div
+              key={tier.tierId}
+              className="flex flex-wrap justify-between gap-2 border-b border-slate-50 py-2 text-sm text-slate-600"
+            >
+
+              <span>
+                {tier.quantityLabel}
+              </span>
+
+              <span className="font-semibold">
+                {tier.unitPrice} / unit
+              </span>
+
+            </div>
+          ))}
+
+
+          {variant.minimum_bulk_quantity > 1 && (
+            <p className="mt-3 text-xs leading-5 text-slate-600">
+              This option requires at least{" "}
+              {variant.minimum_bulk_quantity}
+              {" "}units to qualify for
+              wholesale pricing.
+            </p>
+          )}
+
+
+          <p className="mt-3 text-xs leading-5 text-emerald-800">
+            The lowest eligible price is
+            applied automatically based
+            on your quantity.
+          </p>
+
+        </div>
+      )}
+
+
+      {/* Interactive purchasing controls */}
+
+      <ProductPurchaseControls
+        productSlug={product.slug}
+        variant={{
+          variant_id:
+            variant.variant_id,
+
+          retail_price:
+            variant.retail_price,
+
+          sale_price:
+            variant.sale_price,
+
+          effective_price:
+            variant.effective_price,
+
+          minimum_bulk_quantity:
+            variant.minimum_bulk_quantity,
+
+          availability_status:
+            variant.availability_status,
+
+          is_in_stock:
+            variant.is_in_stock,
+
+          bulkPrices:
+            variant.bulkPrices,
+        }}
+      />
+
+
+      {/* Variant-specific customer assistance */}
+
+      <a
+        href={getProductWhatsAppLink({
+          productName:
+            product.name,
+
+          variantName:
+            variant.variant_name,
+
+          sku:
+            variant.sku,
+        })}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#B94700]"
+      >
+
+        <SocialIcon
+          name="whatsapp"
+          className="h-5 w-5"
+        />
+
+        Enquire about this option
+
+      </a>
+
+    </article>
+  );
+}
+
+
+// ==================================================
+// LIVE PRODUCT CONTENT
+// ==================================================
 
 async function ProductContent({
   params,
 }) {
-  const { slug } = await params;
+  const { slug } =
+    await params;
 
   const details =
     await getProductDetails(slug);
@@ -53,17 +243,22 @@ async function ProductContent({
 
   const {
     product,
+
     variants,
+
     images,
   } = details;
 
   const gallery =
     getProductGalleryImages(images);
 
-  const cover = gallery[0];
+  const cover =
+    gallery[0];
 
   const pricing =
-    getProductPricePresentation(product);
+    getProductPricePresentation(
+      product
+    );
 
   const availability =
     getAvailabilityPresentation(
@@ -71,20 +266,30 @@ async function ProductContent({
     );
 
   return (
-    <main className="mc-container py-10">
+    <main className="mc-container py-7 sm:py-10">
+
+      {/* Breadcrumb */}
 
       <nav
         aria-label="Breadcrumb"
         className="mb-7 flex flex-wrap items-center gap-3 text-sm text-slate-600"
       >
 
-        <Link href="/">Home</Link>
+        <Link href="/">
+          Home
+        </Link>
+
 
         <span aria-hidden="true">/</span>
 
-        <Link href="/shop">Shop</Link>
+
+        <Link href="/shop">
+          Shop
+        </Link>
+
 
         <span aria-hidden="true">/</span>
+
 
         <span aria-current="page">
           {product.name}
@@ -92,9 +297,16 @@ async function ProductContent({
 
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-2">
 
-        <section aria-label="Product photographs">
+      <div className="grid min-w-0 gap-8 lg:grid-cols-2">
+
+
+        {/* Product photography */}
+
+        <section
+          aria-label="Product photographs"
+          className="min-w-0"
+        >
 
           <div className="relative aspect-square overflow-hidden rounded-3xl border border-slate-200 bg-white">
 
@@ -105,7 +317,7 @@ async function ProductContent({
                 fill
                 unoptimized
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-contain p-6"
+                className="object-contain p-4 sm:p-6"
               />
             ) : (
               <div className="flex h-full items-center justify-center text-slate-400">
@@ -120,8 +332,9 @@ async function ProductContent({
 
           </div>
 
+
           {gallery.length > 1 && (
-            <div className="mt-4 grid grid-cols-4 gap-3">
+            <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
 
               {gallery.slice(1).map((image) => (
                 <div
@@ -146,15 +359,20 @@ async function ProductContent({
 
         </section>
 
-        <section>
+
+        {/* Product information */}
+
+        <section className="min-w-0">
 
           <p className="mc-eyebrow">
             {product.category_name}
           </p>
 
-          <h1 className="mc-heading mt-4 text-3xl sm:text-5xl">
+
+          <h1 className="mc-heading mt-4 break-words text-3xl sm:text-5xl">
             {product.name}
           </h1>
+
 
           {product.brand_name && (
             <p className="mt-3 text-sm text-slate-600">
@@ -162,13 +380,16 @@ async function ProductContent({
             </p>
           )}
 
+
           <p className="mt-6 text-3xl font-extrabold text-[#B94700]">
             {pricing.label}
           </p>
 
+
           <p className="mt-3 text-sm font-semibold text-slate-700">
             {availability.label}
           </p>
+
 
           {product.short_description && (
             <p className="mt-6 leading-7 text-slate-600">
@@ -176,20 +397,29 @@ async function ProductContent({
             </p>
           )}
 
+
+          {/* Customer assistance */}
+
           <div className="mt-7 flex flex-wrap gap-3">
 
             <a
               href={getProductWhatsAppLink({
-                productName: product.name,
+                productName:
+                  product.name,
               })}
               target="_blank"
               rel="noopener noreferrer"
-              className="mc-button-primary"
+              className="mc-button-secondary"
             >
-              <SocialIcon name="whatsapp" />
+
+              <SocialIcon
+                name="whatsapp"
+              />
 
               Enquire on WhatsApp
+
             </a>
+
 
             <a
               href={getWholesaleWhatsAppLink(
@@ -204,102 +434,38 @@ async function ProductContent({
 
           </div>
 
-          <section className="mt-10 space-y-4">
 
-            <h2 className="mc-heading text-2xl">
-              Product options
+          {/* Product variant purchasing options */}
+
+          <section
+            id="purchase-options"
+            aria-labelledby="purchase-options-heading"
+            className="mt-10 scroll-mt-40 space-y-4"
+          >
+
+            <h2
+              id="purchase-options-heading"
+              className="mc-heading text-2xl"
+            >
+              Select product options
             </h2>
 
-            {variants.map((variant) => {
-              const variantPricing =
-                getVariantPricing(variant);
 
-              const status =
-                getAvailabilityPresentation(
-                  variant.availability_status
-                );
+            <p className="text-sm leading-6 text-slate-600">
+              Choose your preferred option
+              and quantity. Eligible wholesale
+              prices will be calculated
+              automatically.
+            </p>
 
-              const tiers =
-                formatWholesaleTiers(
-                  variant.bulkPrices
-                );
 
-              return (
-                <article
-                  key={variant.variant_id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5"
-                >
-
-                  <h3 className="font-bold text-[#10243A]">
-                    {variant.variant_name}
-                  </h3>
-
-                  <p className="mt-2 font-extrabold text-[#B94700]">
-                    {variantPricing.currentPrice}
-                  </p>
-
-                  {variantPricing.hasDiscount && (
-                    <p className="mt-1 text-xs text-slate-600">
-
-                      <span className="line-through">
-                        {variantPricing.originalPrice}
-                      </span>
-
-                      {" "}— Save{" "}
-
-                      {variantPricing.discountPercentage}%
-
-                    </p>
-                  )}
-
-                  <p className="mt-2 text-xs font-semibold text-slate-600">
-                    {status.label}
-                  </p>
-
-                  {tiers.length > 0 && (
-                    <div className="mt-4 border-t border-slate-100 pt-4">
-
-                      <p className="mb-3 text-sm font-bold">
-                        Wholesale prices
-                      </p>
-
-                      {tiers.map((tier) => (
-                        <div
-                          key={tier.tierId}
-                          className="flex justify-between gap-4 py-2 text-sm text-slate-600"
-                        >
-                          <span>
-                            {tier.quantityLabel}
-                          </span>
-
-                          <span className="font-semibold">
-                            {tier.unitPrice} / unit
-                          </span>
-                        </div>
-                      ))}
-
-                    </div>
-                  )}
-
-                  <a
-                    href={getProductWhatsAppLink({
-                      productName: product.name,
-
-                      variantName:
-                        variant.variant_name,
-
-                      sku: variant.sku,
-                    })}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex text-sm font-bold text-[#B94700]"
-                  >
-                    Enquire about this option
-                  </a>
-
-                </article>
-              );
-            })}
+            {variants.map((variant) => (
+              <ProductOption
+                key={variant.variant_id}
+                product={product}
+                variant={variant}
+              />
+            ))}
 
           </section>
 
@@ -307,14 +473,24 @@ async function ProductContent({
 
       </div>
 
-      {product.description && (
-        <section className="mt-12 rounded-3xl border border-slate-200 bg-white p-7">
 
-          <h2 className="mc-heading text-2xl">
+      {/* Full product description */}
+
+      {product.description && (
+        <section
+          aria-labelledby="product-description-heading"
+          className="mt-12 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7"
+        >
+
+          <h2
+            id="product-description-heading"
+            className="mc-heading text-2xl"
+          >
             Product description
           </h2>
 
-          <p className="mt-5 whitespace-pre-wrap leading-8 text-slate-600">
+
+          <p className="mt-5 whitespace-pre-wrap break-words leading-8 text-slate-600">
             {product.description}
           </p>
 
@@ -325,18 +501,43 @@ async function ProductContent({
   );
 }
 
+
+// ==================================================
+// PRODUCT PAGE LOADING STATE
+// ==================================================
+
+function ProductLoading() {
+  return (
+    <div
+      className="mc-container py-16"
+      role="status"
+    >
+      <p className="text-sm text-slate-600">
+        Loading product information...
+      </p>
+    </div>
+  );
+}
+
+
+// ==================================================
+// MAIN PRODUCT PAGE
+// ==================================================
+
 export default function ProductPage({
   params,
 }) {
   return (
     <Suspense
       fallback={
-        <div className="mc-container py-16">
-          Loading product information...
-        </div>
+        <ProductLoading />
       }
     >
-      <ProductContent params={params} />
+
+      <ProductContent
+        params={params}
+      />
+
     </Suspense>
   );
 }
